@@ -1,0 +1,913 @@
+@{
+    ViewData["Title"] = "RA Bill — Work Order";
+    ViewData["Breadcrumb"] = new List<(string name, string url)>
+    {
+        ("Home", "/"),
+        ("RA Bill", ""),
+        ("Work Order", "/WorkOrder"),
+        ((string)(ViewBag.WorkOrderNo ?? "Detail"), "")
+    };
+
+    int    _woId       = (int)(ViewBag.WorkOrderId ?? 0);
+    string _woNo       = (string)(ViewBag.WorkOrderNo   ?? "");
+    string _client     = (string)(ViewBag.Client        ?? "");
+    string _project    = (string)(ViewBag.Project       ?? "");
+    string _contractor = (string)(ViewBag.Contractor    ?? "");
+    string _scope      = (string)(ViewBag.ScopeOfWork   ?? "");
+    string _billNo     = (string)(ViewBag.BillNo        ?? "");
+    string _billPeriod = (string)(ViewBag.BillPeriod    ?? "");
+    string _status     = (string)(ViewBag.Status        ?? "Open");
+    string _dateIso    = (string)(ViewBag.DateIso       ?? "");
+}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --ink:       #0f1923;
+        --ink-mid:   #344051;
+        --ink-soft:  #6b7a8d;
+        --surface:   #f5f7fa;
+        --card:      #ffffff;
+        --border:    #dde3ea;
+        --accent:    #ff6b2b;
+        --accent-dk: #e05520;
+        --accent-lt: #fff3ee;
+        --green:     #1a8a4a;
+        --green-lt:  #e8f8ef;
+        --blue:      #1565c0;
+        --blue-lt:   #e8f0fe;
+        --gold:      #b7791f;
+        --gold-lt:   #fef9ec;
+        --red-lt:    #fce8e8;
+        --radius:    10px;
+        --shadow:    0 2px 12px rgba(15,25,35,.08);
+        --shadow-lg: 0 8px 32px rgba(15,25,35,.14);
+    }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'DM Sans', sans-serif; font-size:13.5px; color:var(--ink); background:var(--surface); }
+    input,select,textarea,button { font-family:inherit; }
+
+    .wo-page { max-width:1480px; margin:0 auto; padding:16px 18px; }
+
+    .wo-hero {
+        background: linear-gradient(130deg,#0f1923 0%,#1e3148 55%,#1a3a5c 100%);
+        border-radius:14px; padding:20px 24px; margin-bottom:16px;
+        display:flex; align-items:center; justify-content:space-between;
+        box-shadow: var(--shadow-lg); position:relative; overflow:hidden;
+    }
+    .wo-hero::before {
+        content:''; position:absolute; top:-40px; right:-40px;
+        width:220px; height:220px; border-radius:50%;
+        background:rgba(255,107,43,.08); pointer-events:none;
+    }
+    .wo-hero-left h2 { font-size:22px; font-weight:700; color:#fff; letter-spacing:-0.4px; }
+    .wo-hero-left p  { font-size:12px; color:rgba(255,255,255,.5); margin-top:3px; }
+    .wo-hero-right { display:flex; gap:8px; }
+
+    .wo-tabs {
+        display:flex; gap:4px; background:var(--card);
+        padding:7px 10px; border-radius:var(--radius);
+        border:1px solid var(--border); margin-bottom:14px;
+        box-shadow:var(--shadow); flex-wrap:wrap;
+    }
+    .wo-tab {
+        padding:7px 16px; border-radius:7px; border:1px solid transparent;
+        font-size:12.5px; font-weight:600; cursor:pointer; color:var(--ink-soft);
+        background:transparent; transition:all .18s; display:flex; align-items:center; gap:6px;
+    }
+    .wo-tab:hover  { background:var(--accent-lt); color:var(--accent); border-color:#ffd4c0; }
+    .wo-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 3px 10px rgba(255,107,43,.35); }
+    .wo-panel { display:none; }
+    .wo-panel.active { display:block; animation:panelIn .22s ease; }
+    @@keyframes panelIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+
+    .wo-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; margin-bottom:14px; }
+    .wo-card-head {
+        background: linear-gradient(90deg,#0f1923,#1e3148);
+        color:#fff; padding:10px 18px; font-weight:600; font-size:13.5px;
+        display:flex; justify-content:space-between; align-items:center;
+    }
+    .wo-card-head .badge { background:var(--accent); padding:2px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+    .wo-card-body { padding:16px; }
+
+    .hdr-grid { display:grid; gap:10px; margin-bottom:14px; }
+    .field-lbl { font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:3px; }
+    .field-inp {
+        padding:6px 9px; border:1.5px solid var(--border); border-radius:6px;
+        font-size:13px; color:var(--ink); width:100%; background:#fff;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .field-inp:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,107,43,.12); }
+
+    .t-wrap { overflow-x:auto; border-radius:8px; border:1px solid var(--border); }
+    .wo-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    .wo-table th {
+        background:#0f1923; color:#fff; padding:7px 6px;
+        text-align:center; font-weight:600; font-size:11px;
+        letter-spacing:0.3px; border:1px solid #1e3148; white-space:nowrap;
+    }
+    .wo-table td { padding:3px 5px; border:1px solid var(--border); vertical-align:middle; text-align:center; background:#fff; }
+    .wo-table tbody tr:hover td { background:#fdf7f4; }
+    .wo-table tfoot td { background:var(--gold-lt) !important; font-weight:700; border:1px solid #e9c97a; font-family:'DM Mono',monospace; }
+
+    /* Section header row */
+    .wo-section-row td {
+        background:#1a3a5c !important;
+        color:#fff !important;
+        font-weight:700 !important;
+        font-size:11.5px !important;
+        letter-spacing:0.6px !important;
+        padding:5px 10px !important;
+        text-transform:uppercase;
+    }
+    .wo-section-row input {
+        background:transparent !important;
+        color:#fff !important;
+        border:none !important;
+        font-weight:700 !important;
+        font-size:12px !important;
+        letter-spacing:0.6px !important;
+        text-transform:uppercase;
+        width:100%;
+    }
+    .wo-section-row input:focus { outline:1px dashed rgba(255,255,255,.4) !important; }
+    /* Section toolbar (add row / delete section) */
+    .sec-tools { display:flex; gap:4px; align-items:center; }
+    .btn-sec-addrow {
+        background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.3);
+        border-radius:4px; padding:1px 8px; font-size:11px; cursor:pointer; white-space:nowrap;
+    }
+    .btn-sec-addrow:hover { background:var(--accent); border-color:var(--accent); }
+    .btn-sec-del {
+        background:rgba(220,53,69,.25); color:#ffaaaa; border:1px solid rgba(220,53,69,.4);
+        border-radius:4px; padding:1px 7px; font-size:11px; cursor:pointer;
+    }
+    .btn-sec-del:hover { background:#dc3545; color:#fff; border-color:#dc3545; }
+
+    /* prop header in abstract */
+    .prop-header td { background:linear-gradient(90deg,#ff6b2b,#e05520) !important; color:#fff !important; font-weight:700 !important; font-size:12px !important; letter-spacing:0.4px; }
+    /* abstract section group header */
+    .ab-sec-row td { background:#1a3a5c !important; color:#fff !important; font-weight:700 !important; font-size:11px !important; padding:4px 10px !important; letter-spacing:0.5px; }
+    .ab-sec-install td { background:#1a5c2e !important; }
+    .ab-sec-handover td { background:#5c1a1a !important; }
+
+    .wo-table input[type=number],
+    .wo-table input[type=text] {
+        width:100%; min-width:52px; border:1.5px solid transparent;
+        background:transparent; text-align:center; padding:2px 3px;
+        border-radius:4px; font-size:12px; transition:.15s;
+    }
+    .wo-table input:focus { border-color:var(--accent); background:#fff8f5; outline:none; }
+    .inp-left { text-align:left !important; }
+    .num-cell { font-family:'DM Mono',monospace; text-align:right !important; }
+    .num-auto { background:#f0f7ff !important; font-family:'DM Mono',monospace; text-align:right !important; font-weight:600; color:var(--blue); }
+
+    .grand-block { display:flex; justify-content:flex-end; margin-top:16px; }
+    .grand-table { min-width:480px; border-collapse:collapse; font-size:13px; border-radius:8px; overflow:hidden; box-shadow:var(--shadow); }
+    .grand-table th { background:#0f1923; color:#fff; padding:7px 12px; font-size:11.5px; font-weight:700; }
+    .grand-table td { padding:6px 12px; border:1px solid var(--border); }
+    .grand-table .lbl { text-align:right; font-weight:600; color:var(--ink-mid); min-width:160px; }
+    .grand-table .val { font-family:'DM Mono',monospace; text-align:right; font-weight:600; min-width:120px; }
+    .row-grand   td { background:var(--gold-lt); font-weight:700; }
+    .row-gst     td { background:var(--green-lt); }
+    .row-bill    td { background:var(--blue-lt); font-weight:700; }
+    .row-balance td { background:#fff0f0; font-weight:700; color:#c62828; }
+    .row-deduct  td { background:#fff9ec; }
+    .rate-inp { width:48px; padding:2px 4px; border:1.5px solid var(--border); border-radius:4px; text-align:center; font-size:12px; }
+    .rate-inp:focus { border-color:var(--accent); outline:none; }
+
+    .prop-badge { display:inline-block; padding:2px 10px; border-radius:20px; font-size:11px; font-weight:700; letter-spacing:0.3px; }
+    .prop-studio  { background:#ff6b2b; color:#fff; }
+    .prop-15bhk   { background:#1565c0; color:#fff; }
+    .prop-2bhk    { background:#1a8a4a; color:#fff; }
+
+    .btn-primary { background:var(--accent); color:#fff; border:none; border-radius:7px; padding:7px 16px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:.18s; }
+    .btn-primary:hover { background:var(--accent-dk); }
+    .btn-success { background:var(--green); color:#fff; border:none; border-radius:7px; padding:7px 16px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:.18s; }
+    .btn-success:hover { background:#146c3a; }
+    .btn-outline { background:#fff; color:var(--ink-mid); border:1.5px solid var(--border); border-radius:7px; padding:7px 14px; font-size:12.5px; font-weight:600; cursor:pointer; transition:.18s; }
+    .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+    .btn-del { background:#dc3545; color:#fff; border:none; border-radius:4px; padding:2px 7px; font-size:11px; cursor:pointer; }
+    .btn-del:hover { background:#b02a37; }
+    .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+
+    /* Abstract prop-header editable inputs */
+    .prop-header input {
+        background:transparent !important; color:#fff !important;
+        border:none !important; font-weight:700 !important;
+        font-size:12px !important;
+    }
+    .prop-header input:focus { outline:1px dashed rgba(255,255,255,.5) !important; }
+
+    .wo-toast {
+        position:fixed; bottom:28px; right:28px; background:#0f1923; color:#fff;
+        padding:12px 22px; border-radius:10px; font-weight:600; z-index:9999;
+        box-shadow:0 4px 20px rgba(0,0,0,.3); display:flex; align-items:center; gap:8px;
+        border-left:4px solid var(--accent);
+    }
+</style>
+
+<div class="wo-page">
+
+    <!-- HERO -->
+    <div class="wo-hero">
+        <div class="wo-hero-left">
+            <h2><i class="bi bi-file-earmark-ruled me-2"></i>RA Bill — Work Order</h2>
+            <p id="hero_sub">Godrej Golf Link · DIO GRACIAA HOME FURNISHING PVT. LTD.</p>
+        </div>
+        <div class="wo-hero-right">
+            <button class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,.25)" onclick="woExport()">
+                <i class="bi bi-download me-1"></i> Export
+            </button>
+            <button class="btn-primary" onclick="woSaveAll()">
+                <i class="bi bi-save me-1"></i> Save All
+            </button>
+        </div>
+    </div>
+
+    <!-- TAB NAV -->
+    <div class="wo-tabs">
+        <button class="wo-tab active" onclick="woTab('workorder',this)"><i class="bi bi-file-earmark-text"></i> Work Order</button>
+    </div>
+
+    <!-- ══════════════════════ WORK ORDER TAB ══════════════════════ -->
+    <div class="wo-panel active" id="panel-workorder">
+        <div class="wo-card">
+            <div class="wo-card-head">
+                <span><i class="bi bi-file-earmark-text me-2"></i>Work Order Card</span>
+                <span class="badge">Auto Calc</span>
+            </div>
+            <div class="wo-card-body">
+
+                <div class="hdr-grid" style="grid-template-columns:2fr 3fr 1fr 1fr">
+                    <div>
+                        <div class="field-lbl">Client</div>
+                        <input class="field-inp" id="wo_client" value="AR Landcarft LLP." placeholder="Client Name">
+                    </div>
+                    <div>
+                        <div class="field-lbl">Contractor</div>
+                        <input class="field-inp" id="wo_contractor" value="DIO GRACIAA HOME FURNISHING PRIVATE LIMITED" placeholder="Contractor">
+                    </div>
+                    <div>
+                        <div class="field-lbl">Doc No.</div>
+                        <input class="field-inp" id="wo_docno" value="1" placeholder="1">
+                    </div>
+                    <div>
+                        <div class="field-lbl">Date</div>
+                        <input class="field-inp" type="date" id="wo_date">
+                    </div>
+                </div>
+                <div class="hdr-grid" style="grid-template-columns:2fr 5fr; margin-bottom:14px">
+                    <div>
+                        <div class="field-lbl">Project</div>
+                        <input class="field-inp" id="wo_project" value="Godrej Golf Link" placeholder="Project" oninput="updateHeroSub()">
+                    </div>
+                    <div>
+                        <div class="field-lbl">Scope of Work</div>
+                        <input class="field-inp" id="wo_scope" value="Supply, Installation &amp; Handover Modular Kitchens &amp; Wardrobe" placeholder="Scope of Work">
+                    </div>
+                </div>
+
+                <!-- Activity selector -->
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px;background:#f8f9fa;border-radius:8px;border:1px solid #e2e6ea;">
+                    <label style="font-size:12px;font-weight:700;color:#6c757d;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap">
+                        <i class="bi bi-activity me-1" style="color:#ff6b2b"></i>Activity Type:
+                    </label>
+                    <select id="wo_activity_sel" onchange="onActivityChange(this.value)"
+                        style="padding:6px 28px 6px 10px;border:2px solid #ff6b2b;border-radius:7px;font-size:13px;font-weight:700;color:#0f1923;background:#fff;cursor:pointer;min-width:180px;appearance:none;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23ff6b2b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 10px center;">
+                        <option value="Kitchen">🍳 Kitchen</option>
+                        <option value="Wardrobe">🪟 Wardrobe</option>
+                    </select>
+                    <button class="wo-add-sec" onclick="addWOSectionFromMaster()" style="padding:6px 14px;background:#0f3f72;color:#fff;border:none;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer">
+                        <i class="bi bi-plus-lg me-1"></i>Add Property Type Section
+                    </button>
+                    <span id="wo_act_hint" style="font-size:11.5px;color:#6c757d"></span>
+                </div>
+
+                <!-- Items Table -->
+                <div class="t-wrap">
+                    <table class="wo-table" id="wo_items_table" style="min-width:720px">
+                        <thead>
+                            <tr>
+                                <th style="width:38px">#</th>
+                                <th style="min-width:120px;text-align:left">Property Type</th>
+                                <th style="min-width:240px;text-align:left">Description</th>
+                                <th style="width:56px">Unit</th>
+                                <th style="min-width:70px">QTY</th>
+                                <th style="min-width:100px">Rate (₹)</th>
+                                <th style="min-width:130px">Total (₹)</th>
+                                <th style="width:34px">✕</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wo_items_body">
+
+                            <!-- STUDIO Section -->
+                            <tr class="wo-section-row" data-section-id="sec_studio">
+                                <td colspan="5">
+                                    <input type="text" value="STUDIO" onchange="renumberWO()">
+                                </td>
+                                <td>
+                                    <div class="sec-tools">
+                                        <button class="btn-sec-addrow" onclick="addRowToSection('sec_studio')">+ Row</button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <button class="btn-sec-del" onclick="deleteSection('sec_studio')" title="Delete section">✕</button>
+                                </td>
+                            </tr>
+                            <tr data-section="sec_studio">
+                                <td class="wo-sno">1</td>
+                                <td style="text-align:left"><input type="text" class="inp-left" value="Supply &amp; installation of Complete Kitchen - Kitchen &amp; Accessories (Studio)" style="min-width:260px"></td>
+                                <td><input type="text" value="Nos." style="width:46px"></td>
+                                <td><input type="number" class="wo-qty" value="239" oninput="calcWORow(this)"></td>
+                                <td><input type="number" class="wo-rate" value="81100" oninput="calcWORow(this)"></td>
+                                <td class="wo-amt num-auto">19,382,900</td>
+                                <td><button class="btn-del" onclick="removeWORow(this)">✕</button></td>
+                            </tr>
+
+                            <!-- 1.5 BHK Section -->
+                            <tr class="wo-section-row" data-section-id="sec_bhk15">
+                                <td colspan="5">
+                                    <input type="text" value="1.5 BHK" onchange="renumberWO()">
+                                </td>
+                                <td>
+                                    <div class="sec-tools">
+                                        <button class="btn-sec-addrow" onclick="addRowToSection('sec_bhk15')">+ Row</button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <button class="btn-sec-del" onclick="deleteSection('sec_bhk15')" title="Delete section">✕</button>
+                                </td>
+                            </tr>
+                            <tr data-section="sec_bhk15">
+                                <td class="wo-sno">2</td>
+                                <td style="text-align:left"><input type="text" class="inp-left" value="Supply &amp; installation of Complete Kitchen - Kitchen &amp; Accessories ( 1.5Bhk)" style="min-width:260px"></td>
+                                <td><input type="text" value="Nos." style="width:46px"></td>
+                                <td><input type="number" class="wo-qty" value="299" oninput="calcWORow(this)"></td>
+                                <td><input type="number" class="wo-rate" value="76500" oninput="calcWORow(this)"></td>
+                                <td class="wo-amt num-auto">22,873,500</td>
+                                <td><button class="btn-del" onclick="removeWORow(this)">✕</button></td>
+                            </tr>
+
+                            <!-- 2 BHK Section -->
+                            <tr class="wo-section-row" data-section-id="sec_bhk2">
+                                <td colspan="5">
+                                    <input type="text" value="2 BHK" onchange="renumberWO()">
+                                </td>
+                                <td>
+                                    <div class="sec-tools">
+                                        <button class="btn-sec-addrow" onclick="addRowToSection('sec_bhk2')">+ Row</button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <button class="btn-sec-del" onclick="deleteSection('sec_bhk2')" title="Delete section">✕</button>
+                                </td>
+                            </tr>
+                            <tr data-section="sec_bhk2">
+                                <td class="wo-sno">3</td>
+                                <td style="text-align:left"><input type="text" class="inp-left" value="Supply &amp; installation of Complete Kitchen - Kitchen &amp; Accessories (2 Bhk )" style="min-width:260px"></td>
+                                <td><input type="text" value="Nos." style="width:46px"></td>
+                                <td><input type="number" class="wo-qty" value="119" oninput="calcWORow(this)"></td>
+                                <td><input type="number" class="wo-rate" value="75600" oninput="calcWORow(this)"></td>
+                                <td class="wo-amt num-auto">8,996,400</td>
+                                <td><button class="btn-del" onclick="removeWORow(this)">✕</button></td>
+                            </tr>
+
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" style="text-align:right;font-weight:700;padding-right:10px">Grand Total</td>
+                                <td id="wo_grand" class="num-cell" style="background:var(--gold-lt)">51,252,800</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Grand Total Block -->
+                <div class="grand-block">
+                    <table class="grand-table">
+                        <thead>
+                            <tr>
+                                <th class="lbl" style="background:#0f1923;text-align:right"></th>
+                                <th style="background:#0f1923;text-align:right;min-width:160px">Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="row-grand">
+                                <td class="lbl">Grand Total</td>
+                                <td class="val" id="wo_g_grand">51,252,800</td>
+                            </tr>
+                            <tr class="row-gst">
+                                <td class="lbl">
+                                    GST &nbsp;
+                                    <input type="number" class="rate-inp" id="wo_gst_rate" value="18" min="0" max="100" oninput="calcWOGrand()">%
+                                </td>
+                                <td class="val" id="wo_g_gst">9,225,504</td>
+                            </tr>
+                            <tr class="row-bill">
+                                <td class="lbl">Bill Amount</td>
+                                <td class="val" id="wo_g_bill">60,478,304</td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">
+                                    TDS &nbsp;
+                                    <input type="number" class="rate-inp" id="wo_tds_rate" value="2" min="0" max="100" oninput="calcWOGrand()">%
+                                </td>
+                                <td class="val" id="wo_g_tds">1,025,056</td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">Other Deduction</td>
+                                <td><input type="number" id="wo_g_od" value="0" class="field-inp" style="text-align:right" oninput="calcWOGrand()"></td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">Hold</td>
+                                <td><input type="number" id="wo_g_hold" value="0" class="field-inp" style="text-align:right" oninput="calcWOGrand()"></td>
+                            </tr>
+                            <tr>
+                                <td class="lbl" style="font-weight:700">Total Deduction</td>
+                                <td class="val" id="wo_g_deduct">1,025,056</td>
+                            </tr>
+                            <tr class="row-balance">
+                                <td class="lbl">Balance to Be Receivable</td>
+                                <td class="val" id="wo_g_balance">59,453,248</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="toolbar">
+                    <button class="btn-primary" onclick="addWOSection()"><i class="bi bi-plus-lg"></i> Add Section</button>
+                    <button class="btn-success" onclick="woSaveAll()"><i class="bi bi-save"></i> Save Work Order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+<script>
+// ── TAB SWITCH ──────────────────────────────────────────────────
+function woTab(key, btn) {
+    document.querySelectorAll('.wo-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.wo-tab').forEach(b => b.classList.remove('active'));
+    const p = document.getElementById('panel-' + key);
+    if (p) p.classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (key === 'abstract') calcAbTotals();
+}
+
+// ── WORK ORDER ──────────────────────────────────────────────────
+
+function calcWORow(inp) {
+    const r = inp.closest('tr');
+    const qty  = parseFloat(r.querySelector('.wo-qty')?.value)  || 0;
+    const rate = parseFloat(r.querySelector('.wo-rate')?.value) || 0;
+    const amtCell = r.querySelector('.wo-amt');
+    if (amtCell) amtCell.textContent = fmtIN(qty * rate);
+    calcWOGrand();
+}
+
+function calcWOGrand() {
+    let grand = 0;
+    document.querySelectorAll('#wo_items_body .wo-amt').forEach(td => {
+        grand += parseFloat(td.textContent.replace(/,/g,'')) || 0;
+    });
+    setText('wo_grand',   fmtIN(grand));
+    setText('wo_g_grand', fmtIN(grand));
+    const gstRate = (parseFloat(g('wo_gst_rate')?.value) || 18) / 100;
+    const gst     = grand * gstRate;
+    const bill    = grand + gst;
+    setText('wo_g_gst',  fmtIN(gst));
+    setText('wo_g_bill', fmtIN(bill));
+    const tdsRate = (parseFloat(g('wo_tds_rate')?.value) || 2) / 100;
+    const tds     = bill * tdsRate;
+    const od      = parseFloat(g('wo_g_od')?.value)   || 0;
+    const hold    = parseFloat(g('wo_g_hold')?.value) || 0;
+    const deduct  = tds + od + hold;
+    setText('wo_g_tds',    fmtIN(tds));
+    setText('wo_g_deduct', fmtIN(deduct));
+    setText('wo_g_balance',fmtIN(bill - deduct));
+}
+
+// Add a new SECTION at the bottom of the work order tbody
+// Also exposes addRowToSection(secId) for each section's own "+ Row" button
+// ── ACTIVITY & PROPERTY TYPE MASTER ──────────────────────────────────────────
+var _allPropTypes = [];  // [{id, name, activityType}]
+var _curActivity  = 'Kitchen';
+
+async function loadPropTypeMaster() {
+    try {
+        const res = await fetch('/Master/GetPropertyTypes');
+        if(res.ok) _allPropTypes = await res.json();
+    } catch(e) { console.error('loadPropTypeMaster', e); }
+}
+loadPropTypeMaster();
+
+function onActivityChange(val) {
+    _curActivity = val;
+    var hint = document.getElementById('wo_act_hint');
+    var filtered = _allPropTypes.filter(p => p.activityType === val);
+    if(filtered.length === 0)
+        hint.textContent = '⚠ No property types found for ' + val + '. Add them in Masters → Property Type.';
+    else
+        hint.textContent = filtered.length + ' property type(s) available for ' + val;
+}
+
+function addWOSectionFromMaster() {
+    var filtered = _allPropTypes.filter(p => p.activityType === _curActivity);
+    if(filtered.length === 0){
+        alert('No property types found for "' + _curActivity + '" activity.\nGo to Masters → Property Type and add some first.');
+        return;
+    }
+    // Build select modal inline
+    var opts = filtered.map(p => `<option value="${escHtml(p.name)}">${escHtml(p.name)}</option>`).join('');
+    var existing = Array.from(document.querySelectorAll('#wo_items_body tr.wo-section-row input[type=text]')).map(i=>i.value.trim().toLowerCase());
+    var avail = filtered.filter(p => !existing.includes(p.name.toLowerCase()));
+    if(avail.length === 0){
+        alert('All "' + _curActivity + '" property types have already been added.');
+        return;
+    }
+    var sel = document.getElementById('_pt_quick_sel');
+    if(!sel){
+        var d = document.createElement('div');
+        d.id = '_pt_modal';
+        d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;display:flex;align-items:center;justify-content:center';
+        d.innerHTML = `<div style="background:#fff;border-radius:12px;padding:24px;min-width:300px;box-shadow:0 8px 32px rgba(0,0,0,.2)">
+            <div style="font-size:14px;font-weight:700;margin-bottom:14px;color:#0f1923">
+                <i class="bi bi-${_curActivity==='Kitchen'?'grid-fill':'box-seam'}" style="color:#ff6b2b"></i>
+                &nbsp;Select ${_curActivity} Property Type
+            </div>
+            <select id="_pt_quick_sel" style="width:100%;padding:9px;border:2px solid #ff6b2b;border-radius:7px;font-size:13px;font-weight:600;margin-bottom:14px"></select>
+            <div style="display:flex;gap:8px">
+                <button onclick="confirmAddPTSection()" style="flex:1;padding:9px;background:#198754;color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer">Add Section</button>
+                <button onclick="document.getElementById('_pt_modal').remove()" style="padding:9px 16px;background:#f8f9fa;border:1px solid #dee2e6;border-radius:7px;font-size:13px;cursor:pointer">Cancel</button>
+            </div>
+        </div>`;
+        document.body.appendChild(d);
+    }
+    var selEl = document.getElementById('_pt_quick_sel');
+    selEl.innerHTML = avail.map(p=>`<option value="${escHtml(p.name)}">${escHtml(p.name)}</option>`).join('');
+    document.getElementById('_pt_modal').style.display = 'flex';
+}
+
+function confirmAddPTSection() {
+    var sel = document.getElementById('_pt_quick_sel');
+    if(!sel || !sel.value) return;
+    var ptName = sel.value;
+    var secId  = 'sec_' + Date.now();
+    var tbody  = document.getElementById('wo_items_body');
+    var n = tbody.querySelectorAll('tr[data-section]').length + 1;
+    tbody.insertAdjacentHTML('beforeend', `
+        <tr class="wo-section-row" data-section-id="${secId}" data-activity="${escHtml(_curActivity)}">
+            <td colspan="2" style="padding:4px 8px;background:#0d1720">
+                <span style="color:rgba(255,255,255,.5);font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-right:6px">Property Type:</span>
+                <span style="color:#ffb899;font-weight:700;font-size:12px">${escHtml(ptName)}</span>
+                <span style="margin-left:8px;font-size:9.5px;padding:1px 7px;border-radius:10px;font-weight:700;${_curActivity==='Kitchen'?'background:rgba(255,140,0,.2);color:#ffc96e':'background:rgba(21,101,192,.2);color:#90caf9'}">${escHtml(_curActivity)}</span>
+            </td>
+            <td colspan="5" style="background:#0d1720">
+                <div style="display:flex;justify-content:flex-end;gap:6px;padding-right:8px">
+                    <button class="btn-sec-addrow" onclick="addRowToSection('${secId}')">+ Row</button>
+                    <button class="btn-sec-del" onclick="deleteSection('${secId}')">✕</button>
+                </div>
+            </td>
+            <td style="background:#0d1720"></td>
+        </tr>
+        <tr data-section="${secId}">
+            <td class="wo-sno">${n}</td>
+            <td><input class="wo-inp" value="${escHtml(ptName)}" placeholder="Property Type" readonly style="background:#f0f4ff;font-weight:600"></td>
+            <td style="text-align:left"><input type="text" class="inp-left wo-inp" placeholder="Description" style="min-width:200px"></td>
+            <td><input type="text" value="Nos." style="width:46px"></td>
+            <td><input type="number" class="wo-qty" value="0" oninput="calcWORow(this)"></td>
+            <td><input type="number" class="wo-rate" value="0" oninput="calcWORow(this)"></td>
+            <td class="wo-amt num-auto">0</td>
+            <td><button class="btn-del" onclick="removeWORow(this)">✕</button></td>
+        </tr>`);
+    renumberWO(); calcWOGrand();
+    document.getElementById('_pt_modal').remove();
+}
+
+// Keep original addWOSection for backward compat (free-text, warned)
+function addWOSection() { addWOSectionFromMaster(); }
+    const label = prompt('Enter section name (e.g. "3 BHK"):');
+    if (!label) return;
+    const secId = 'sec_' + Date.now();
+    const tbody = document.getElementById('wo_items_body');
+    const n = tbody.querySelectorAll('tr[data-section]').length + 1;
+    tbody.insertAdjacentHTML('beforeend', `
+        <tr class="wo-section-row" data-section-id="${secId}">
+            <td colspan="5"><input type="text" value="${escHtml(label)}" onchange="renumberWO()"></td>
+            <td><div class="sec-tools"><button class="btn-sec-addrow" onclick="addRowToSection('${secId}')">+ Row</button></div></td>
+            <td><button class="btn-sec-del" onclick="deleteSection('${secId}')" title="Delete section">✕</button></td>
+        </tr>
+        <tr data-section="${secId}">
+            <td class="wo-sno">${n}</td>
+            <td style="text-align:left"><input type="text" class="inp-left" placeholder="Description" style="min-width:260px"></td>
+            <td><input type="text" value="Nos." style="width:46px"></td>
+            <td><input type="number" class="wo-qty" value="0" oninput="calcWORow(this)"></td>
+            <td><input type="number" class="wo-rate" value="0" oninput="calcWORow(this)"></td>
+            <td class="wo-amt num-auto">0</td>
+            <td><button class="btn-del" onclick="removeWORow(this)">✕</button></td>
+        </tr>`);
+    renumberWO();
+}
+
+function addRowToSection(secId) {
+    const tbody = document.getElementById('wo_items_body');
+    const allRows = Array.from(tbody.querySelectorAll('tr'));
+    let insertAfter = null;
+    let ptName = '';
+    allRows.forEach(r => {
+        if (r.dataset.sectionId === secId) {
+            // Get property type name from section header span
+            var ptSpan = r.querySelector('span[style*="ffb899"],span[style*="90caf9"]');
+            if(ptSpan) ptName = ptSpan.textContent.trim();
+        }
+        if (r.dataset.section === secId || r.dataset.sectionId === secId) insertAfter = r;
+    });
+    if (!insertAfter) return;
+    const n = tbody.querySelectorAll('tr[data-section]').length + 1;
+    const newRow = document.createElement('tbody');
+    newRow.innerHTML = `
+        <tr data-section="${secId}">
+            <td class="wo-sno">${n}</td>
+            <td><input class="wo-inp" value="${escHtml(ptName)}" placeholder="Property Type" readonly style="${ptName?'background:#f0f4ff;font-weight:600':''}"></td>
+            <td style="text-align:left"><input type="text" class="inp-left wo-inp" placeholder="Description" style="min-width:200px"></td>
+            <td><input type="text" value="Nos." style="width:46px"></td>
+            <td><input type="number" class="wo-qty" value="0" oninput="calcWORow(this)"></td>
+            <td><input type="number" class="wo-rate" value="0" oninput="calcWORow(this)"></td>
+            <td class="wo-amt num-auto">0</td>
+            <td><button class="btn-del" onclick="removeWORow(this)">✕</button></td>
+        </tr>`;
+    insertAfter.after(newRow.firstElementChild);
+    renumberWO();
+}
+
+function deleteSection(secId) {
+    if (!confirm('Delete this entire section and all its rows?')) return;
+    const tbody = document.getElementById('wo_items_body');
+    tbody.querySelectorAll(`[data-section-id="${secId}"], [data-section="${secId}"]`).forEach(r => r.remove());
+    renumberWO();
+    calcWOGrand();
+}
+
+function removeWORow(btn) {
+    btn.closest('tr').remove();
+    renumberWO();
+    calcWOGrand();
+}
+
+function renumberWO() {
+    let n = 1;
+    document.querySelectorAll('#wo_items_body tr[data-section]').forEach(r => {
+        const sno = r.querySelector('.wo-sno');
+        if (sno) sno.textContent = n++;
+    });
+}
+
+// ── ABSTRACT ────────────────────────────────────────────────────
+
+function calcAbRow(inp) {
+    const r    = inp.closest('tr');
+    const rate = parseFloat(r.querySelector('.ab-rate')?.value) || 0;
+    const prevq = parseFloat(r.querySelector('.ab-prevq')?.value) || 0;
+    const thisq = parseFloat(r.querySelector('.ab-thisq')?.value) || 0;
+    const cummq = prevq + thisq;
+    setCell(r, '.ab-cummq',  round2(cummq));
+    setCell(r, '.ab-prevamt', fmtIN(prevq * rate));
+    setCell(r, '.ab-thisamt', fmtIN(thisq * rate));
+    setCell(r, '.ab-cummamt', fmtIN(cummq * rate));
+    calcAbTotals();
+}
+
+function setCell(row, sel, val) {
+    const el = row.querySelector(sel);
+    if (el) el.textContent = val;
+}
+
+function calcAbTotals() {
+    let pA=0,tA=0,cA=0,pQ=0,tQ=0,cQ=0,bA=0;
+    document.querySelectorAll('#ab_body tr[data-prop]').forEach(r => {
+        if (r.classList.contains('ab-sec-row') || r.classList.contains('prop-header')) return;
+        pQ += numInp(r,'.ab-prevq'); tQ += numInp(r,'.ab-thisq');
+        cQ += numCell(r,'.ab-cummq');
+        pA += numCell(r,'.ab-prevamt'); tA += numCell(r,'.ab-thisamt'); cA += numCell(r,'.ab-cummamt');
+        bA += numCell(r,'.ab-boqamt');
+    });
+    setText('ab_tot_prevq',  round2(pQ));   setText('ab_tot_thisq',  round2(tQ));
+    setText('ab_tot_cummq',  round2(cQ));
+    setText('ab_tot_prevamt',fmtIN(pA));  setText('ab_tot_thisamt',fmtIN(tA));
+    setText('ab_tot_cummamt',fmtIN(cA));  setText('ab_tot_boqamt', fmtIN(bA));
+}
+
+// Add a data row within a property group — appended before next prop-header
+function addAbDataRow(propId) {
+    const tbody = document.getElementById('ab_body');
+    const allRows = Array.from(tbody.querySelectorAll('tr'));
+    let insertAfter = null;
+    // Find last row that belongs to this prop
+    allRows.forEach(r => { if (r.dataset.prop === propId) insertAfter = r; });
+    const html = `
+        <tr data-prop="${propId}" data-grp="delivery" data-sec="">
+            <td></td>
+            <td style="text-align:left"><input type="text" class="inp-left" placeholder="Description" style="min-width:250px"></td>
+            <td><input type="text" value="Nos." style="width:40px"></td>
+            <td><input type="number" value="0"></td>
+            <td><input type="number" class="ab-brkp" value="" oninput="calcAbRow(this)" placeholder="%"></td>
+            <td><input type="number" class="ab-rate" value="0" oninput="calcAbRow(this)"></td>
+            <td class="ab-boqamt num-auto">0</td>
+            <td><input type="number" class="ab-prevq" value="0" oninput="calcAbRow(this)"></td>
+            <td><input type="number" class="ab-thisq" value="0" oninput="calcAbRow(this)"></td>
+            <td class="ab-cummq num-auto">0</td>
+            <td class="ab-prevamt num-auto">0</td>
+            <td class="ab-thisamt num-auto">0</td>
+            <td class="ab-cummamt num-auto">0</td>
+            <td><button class="btn-del" onclick="removeAbRow(this)">✕</button></td>
+        </tr>`;
+    const tmp = document.createElement('tbody');
+    tmp.innerHTML = html;
+    if (insertAfter) insertAfter.after(tmp.firstElementChild);
+    else tbody.appendChild(tmp.firstElementChild);
+    calcAbTotals();
+}
+
+// Add a sub-section header within a property group
+function addAbSection(propId) {
+    const name = prompt('Sub-section name (e.g. "4 · STONE WORK"):');
+    if (!name) return;
+    const tbody = document.getElementById('ab_body');
+    const allRows = Array.from(tbody.querySelectorAll('tr'));
+    let insertAfter = null;
+    allRows.forEach(r => { if (r.dataset.prop === propId) insertAfter = r; });
+    const secId = 'abs_dyn_' + Date.now();
+    const html = `
+        <tr class="ab-sec-row" data-prop="${propId}" data-grp="custom" data-sec-id="${secId}">
+            <td colspan="14" style="padding:4px 10px">
+                <input type="text" value="${escHtml(name)}" style="background:transparent;color:#fff;border:none;font-weight:700;font-size:11px;letter-spacing:0.5px;width:80%">
+            </td>
+        </tr>`;
+    const tmp = document.createElement('tbody');
+    tmp.innerHTML = html;
+    if (insertAfter) insertAfter.after(tmp.firstElementChild);
+    else tbody.appendChild(tmp.firstElementChild);
+}
+
+// Add a whole new property group at the bottom
+function addAbPropertyGroup() {
+    const name = prompt('Property group name (e.g. "3 BHK"):');
+    if (!name) return;
+    const propId = 'prop_dyn_' + Date.now();
+    const secId  = 'abs_dyn_d_' + Date.now();
+    const badges = ['prop-studio','prop-15bhk','prop-2bhk'];
+    const clr = badges[Math.floor(Math.random()*badges.length)];
+    const tbody = document.getElementById('ab_body');
+    const html = `
+        <tr class="prop-header" data-prop-id="${propId}">
+            <td colspan="7" style="padding:6px 12px">
+                <span class="prop-badge ${clr}">PROPERTY TYPE: ${escHtml(name.toUpperCase())}</span>
+                &nbsp; <input type="text" value="${escHtml(name)}" style="min-width:320px;font-size:13px">
+                &nbsp; <span style="font-size:11px;opacity:.8">BOQ Qty: <input type="number" value="0" style="width:50px;font-size:11px"> Nos. &nbsp;|&nbsp; Rate: ₹<input type="number" value="0" style="width:65px;font-size:11px"></span>
+            </td>
+            <td colspan="6" style="text-align:right;padding-right:8px">
+                <button class="btn-sec-addrow" onclick="addAbSection('${propId}')" style="margin-right:4px">+ Sub-Section</button>
+                <button class="btn-sec-addrow" onclick="addAbDataRow('${propId}')">+ Row</button>
+            </td>
+            <td><button class="btn-sec-del" onclick="deletePropGroup('${propId}')">✕</button></td>
+        </tr>
+        <tr class="ab-sec-row" data-prop="${propId}" data-grp="delivery" data-sec-id="${secId}"><td colspan="14" style="padding:4px 10px">1 · DELIVERY</td></tr>
+        <tr data-prop="${propId}" data-grp="delivery" data-sec="${secId}">
+            <td></td>
+            <td style="text-align:left"><input type="text" class="inp-left" placeholder="Description" style="min-width:250px"></td>
+            <td><input type="text" value="Nos." style="width:40px"></td>
+            <td><input type="number" value="0"></td>
+            <td><input type="number" class="ab-brkp" value="" oninput="calcAbRow(this)" placeholder="%"></td>
+            <td><input type="number" class="ab-rate" value="0" oninput="calcAbRow(this)"></td>
+            <td class="ab-boqamt num-auto">0</td>
+            <td><input type="number" class="ab-prevq" value="0" oninput="calcAbRow(this)"></td>
+            <td><input type="number" class="ab-thisq" value="0" oninput="calcAbRow(this)"></td>
+            <td class="ab-cummq num-auto">0</td>
+            <td class="ab-prevamt num-auto">0</td>
+            <td class="ab-thisamt num-auto">0</td>
+            <td class="ab-cummamt num-auto">0</td>
+            <td><button class="btn-del" onclick="removeAbRow(this)">✕</button></td>
+        </tr>`;
+    tbody.insertAdjacentHTML('beforeend', html);
+    calcAbTotals();
+}
+
+function deletePropGroup(propId) {
+    if (!confirm('Delete this entire property group and all its rows?')) return;
+    const tbody = document.getElementById('ab_body');
+    tbody.querySelectorAll(`[data-prop-id="${propId}"], [data-prop="${propId}"]`).forEach(r => r.remove());
+    calcAbTotals();
+}
+
+function removeAbRow(btn) { btn.closest('tr').remove(); calcAbTotals(); }
+
+// ── HELPERS ─────────────────────────────────────────────────────
+function fmtIN(n) { return parseFloat(n||0).toLocaleString('en-IN',{maximumFractionDigits:0}); }
+function round2(n) { return Math.round((n||0)*100)/100; }
+function g(id) { return document.getElementById(id); }
+function setText(id, val) { const el = g(id); if(el) el.textContent = val; }
+function numCell(row, sel) {
+    const el = row.querySelector(sel);
+    if (!el) return 0;
+    return parseFloat((el.textContent||'').replace(/,/g,'')) || 0;
+}
+function numInp(row, sel) {
+    const el = row.querySelector(sel);
+    if (!el) return 0;
+    return parseFloat(el.value||'') || 0;
+}
+function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function updateHeroSub() {
+    const proj = g('wo_project')?.value || '';
+    const con  = g('wo_contractor')?.value || '';
+    const sub  = g('hero_sub');
+    if (sub) sub.textContent = proj + ' · ' + con;
+}
+function woSaveAll() {
+    const t = document.createElement('div');
+    t.className = 'wo-toast';
+    t.innerHTML = '<i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Saved successfully!';
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity .4s'; setTimeout(()=>t.remove(),400); }, 2200);
+}
+function woExport() {
+    const t = document.createElement('div');
+    t.className = 'wo-toast';
+    t.innerHTML = '<i class="bi bi-download" style="color:var(--accent)"></i> Export coming soon!';
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity .4s'; setTimeout(()=>t.remove(),400); }, 2000);
+}
+
+// ── Work Order data injected from server ──────────────────────────────
+const WO_ID        = @Html.Raw(_woId);
+const WO_NO        = "@Html.Raw(_woNo)";
+const WO_STATUS    = "@Html.Raw(_status)";
+
+document.addEventListener('DOMContentLoaded', () => {
+    calcWOGrand();
+    calcAbTotals();
+    renumberWO();
+
+    // Populate header fields with saved data
+    if (WO_ID > 0) {
+        const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+        const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setVal('wo_client',     "@Html.Raw(_client)");
+        setVal('wo_project',    "@Html.Raw(_project)");
+        setVal('wo_contractor', "@Html.Raw(_contractor)");
+        setVal('wo_scope',      "@Html.Raw(_scope)");
+        // wo_docno shows WO number; wo_billno / wo_billperiod may not exist in this view
+        const docnoEl = document.getElementById('wo_docno');
+        if (docnoEl) docnoEl.value = WO_NO;
+        // Update hero subtitle with client/project
+        const heroSub = document.getElementById('hero_sub');
+        if (heroSub && ("@Html.Raw(_project)" || "@Html.Raw(_client)")) {
+            heroSub.textContent = "@Html.Raw(_project)" + ("@Html.Raw(_project)" && "@Html.Raw(_contractor)" ? ' · ' : '') + "@Html.Raw(_contractor)";
+        }
+
+        // Load saved line items (Contents table)
+        loadSavedItems(WO_ID);
+    }
+});
+
+async function loadSavedItems(workOrderId) {
+    try {
+        const res = await fetch('/WorkOrder/GetItems?workOrderId=' + workOrderId);
+        if (!res.ok) return;
+        const items = await res.json();
+        if (!items || items.length === 0) return;
+
+        const tbody = document.getElementById('wo_items_body');
+        if (!tbody) return;
+        // Clear placeholder rows if any
+        tbody.innerHTML = '';
+        items.forEach((item, idx) => {
+            const total = (parseFloat(item.qty) || 0) * (parseFloat(item.rate) || 0);
+            const row = document.createElement('tr');
+            row.setAttribute('data-section', idx + 1);
+            row.innerHTML = `
+                <td class="wo-sno">${idx + 1}</td>
+                <td><input class="wo-inp" value="${escHtml(item.propType || '')}" placeholder="Property Type"></td>
+                <td><input class="wo-inp" value="${escHtml(item.description || '')}" placeholder="Description"></td>
+                <td><input class="wo-inp" style="width:70px;text-align:center" value="${escHtml(item.unit || 'Nos.')}" placeholder="Unit"></td>
+                <td><input class="wo-inp wo-qty" type="number" value="${item.qty || 0}" oninput="calcWOGrand()" style="width:70px;text-align:right"></td>
+                <td><input class="wo-inp wo-rate" type="number" value="${item.rate || 0}" oninput="calcWOGrand()" style="width:90px;text-align:right"></td>
+                <td class="wo-amt" style="text-align:right">${fmtIN(total)}</td>
+                <td><button class="wo-del-btn" onclick="this.closest('tr').remove();renumberWO();calcWOGrand()">✕</button></td>`;
+            tbody.appendChild(row);
+        });
+        renumberWO();
+        calcWOGrand();
+    } catch(e) { console.error('loadSavedItems error:', e); }
+}
+
+function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>

@@ -1,0 +1,42 @@
+﻿@model List<RABillProject.Models.Company>
+
+<h2>Select Company</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<!-- EXISTING COMPANY -->
+<form method="post" action="/Admin/SelectCompany">
+    <label>Select Existing Company</label>
+
+    <select name="companyId" class="form-control">
+        @foreach (var c in Model)
+        {
+            <option value="@c.Id">@c.CompanyName</option>
+        }
+    </select>
+
+    <button type="submit" class="btn btn-primary mt-2">
+        Continue
+    </button>
+</form>
+
+<hr />
+
+<!-- CREATE NEW COMPANY -->
+<h4>Create New Company</h4>
+
+<form method="post" action="/Admin/CreateCompany">
+    <input name="CompanyName" class="form-control" placeholder="Enter Company Name" required />
+
+    <button type="submit" class="btn btn-success mt-2">
+        + Add Company
+    </button>
+</form>

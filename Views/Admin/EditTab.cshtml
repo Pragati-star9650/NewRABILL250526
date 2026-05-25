@@ -1,0 +1,22 @@
+﻿@model RABillProject.Models.Tab
+
+<h2>Edit Tab</h2>
+
+<form method="post">
+    
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label>Tab Name</label>
+        <input asp-for="TabName" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Tab Key</label>
+        <input asp-for="TabKey" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a href="/Admin/Index" class="btn btn-secondary">Cancel</a>
+
+</form>

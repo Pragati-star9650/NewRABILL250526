@@ -1,0 +1,875 @@
+/* ===== RESET ===== */
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+/* ===== BODY ===== */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6f9;
+    color: #2c3e50;
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+    background: #ffffff;
+    border-bottom: 1px solid #ddd;
+    color: #333;
+}
+
+/* ===== BUTTON ===== */
+.btn-dark {
+    background-color: #2c3e50;
+    border: none;
+}
+
+    .btn-dark:hover {
+        background-color: #ff8c00;
+        color: #fff;
+    }
+
+/* ===== LINKS ===== */
+a {
+    text-decoration: none !important;
+    color: inherit !important;
+}
+
+    a:hover {
+        color: #ff8c00 !important;
+    }
+
+/* ===== SIDEBAR (DARK) ===== */
+.offcanvas.text-bg-dark {
+    width: 260px !important;
+    background: #1e1e2f !important;
+    color: #ffffff !important;
+}
+
+.offcanvas {
+    transition: transform 0.3s ease-in-out;
+}
+
+/* sidebar header */
+.offcanvas-header {
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+    .offcanvas-header h5 {
+        color: #ffffff !important;
+    }
+
+/* ===== MENU ===== */
+.menu-parent {
+    padding: 12px 15px;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+    /* hover */
+    .menu-parent:hover {
+        background: #ff8c00;
+        color: #ffffff;
+    }
+
+/* submenu */
+.submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+    .submenu.open {
+        max-height: 300px;
+    }
+
+    .submenu a {
+        display: block;
+        padding: 10px 15px;
+        color: rgba(255,255,255,0.85);
+        border-radius: 6px;
+    }
+
+        /* hover */
+        .submenu a:hover {
+            background: rgba(255, 140, 0, 0.2);
+            color: #ffb347;
+        }
+
+/* ===== BREADCRUMB ===== */
+.breadcrumb-custom a {
+    color: #ff8c00;
+}
+
+/* ===== CARDS ===== */
+/* ===== FINAL SAP CLEAN UI OVERRIDE ===== */
+
+/* Remove heavy card effects */
+.card {
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+}
+
+    /* Remove hover animation */
+    .card:hover {
+        transform: none !important;
+        box-shadow: none !important;
+        border-color: #ddd !important;
+    }
+
+/* Clean form inputs */
+.form-control {
+    height: 32px !important;
+    font-size: 13px !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+/* Labels */
+label {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    margin-bottom: 2px !important;
+}
+
+/* Buttons */
+.btn {
+    height: 32px;
+    font-size: 13px;
+    padding: 4px 10px;
+}
+
+/* Remove fancy backgrounds */
+.quote-panel {
+    background: #fff !important;
+    border: 1px solid #ddd !important;
+}
+
+/* Remove select card effects */
+.select-card {
+    border: 1px solid #ddd !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    padding: 8px !important;
+}
+
+/* Clean table */
+.table th {
+    background: #f5f5f5 !important;
+    font-size: 13px;
+}
+
+.table td {
+    padding: 6px !important;
+    font-size: 13px !important;
+}
+
+
+/* ===== GLOBAL WRAPPER ===== */
+.main-wrapper {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* ===== DASHBOARD ===== */
+.dashboard-container {
+    position: relative;
+    min-height: 90vh;
+    overflow: hidden;
+}
+
+/* ===== ORANGE SMOOTH BUBBLES ===== */
+.bubbles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none; /* prevents blocking UI */
+}
+
+    .bubbles li {
+        position: absolute;
+        bottom: -150px;
+        width: 25px;
+        height: 25px;
+        background: rgba(255, 140, 0, 0.4);
+        border-radius: 50%;
+        animation: bubbleMove linear infinite;
+    }
+
+        /* smooth variation */
+        .bubbles li:nth-child(1) {
+            left: 10%;
+            animation-duration: 10s;
+        }
+
+        .bubbles li:nth-child(2) {
+            left: 20%;
+            animation-duration: 12s;
+        }
+
+        .bubbles li:nth-child(3) {
+            left: 30%;
+            animation-duration: 9s;
+        }
+
+        .bubbles li:nth-child(4) {
+            left: 40%;
+            animation-duration: 14s;
+        }
+
+        .bubbles li:nth-child(5) {
+            left: 50%;
+            animation-duration: 11s;
+        }
+
+        .bubbles li:nth-child(6) {
+            left: 60%;
+            animation-duration: 13s;
+        }
+
+        .bubbles li:nth-child(7) {
+            left: 70%;
+            animation-duration: 10s;
+        }
+
+        .bubbles li:nth-child(8) {
+            left: 80%;
+            animation-duration: 15s;
+        }
+
+        .bubbles li:nth-child(9) {
+            left: 90%;
+            animation-duration: 12s;
+        }
+
+        .bubbles li:nth-child(10) {
+            left: 25%;
+            animation-duration: 11s;
+        }
+
+@keyframes bubbleMove {
+    0% {
+        transform: translateY(0);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: translateY(-120vh);
+        opacity: 0.7;
+    }
+}
+
+.table td {
+    padding: 12px;
+    font-size: 15px;
+}
+
+.table {
+    margin-top: 20px;
+}
+
+.card-body {
+    padding: 25px;
+}
+
+.breadcrumb {
+    background: transparent;
+    font-size: 14px;
+}
+
+    .breadcrumb a {
+        text-decoration: none;
+        color: #6c757d;
+    }
+
+        .breadcrumb a:hover {
+            color: orange;
+        }
+
+.topbar .user-info {
+    color: #ff8800 !important;
+    font-weight: 600;
+}
+
+.topbar .logout-btn {
+    background: #ff6a00;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 5px;
+    margin-left: 10px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+    .topbar .logout-btn:hover {
+        background: #e67600;
+    }
+
+
+/* ===== HERO FULL WIDTH CAROUSEL ===== */
+#mainCarousel {
+    width: 100%;
+}
+
+    #mainCarousel .carousel-inner img {
+        width: 100%;
+        height: 300px; /* 🔥 control height */
+        object-fit: cover;
+    }
+
+    /* Center caption */
+    #mainCarousel .carousel-caption {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        bottom: auto;
+        /* 🔥 IMPORTANT FIX */
+        right: auto; /* remove full width */
+        width: auto; /* content-based width */
+
+        max-width: 420px; /* control size */
+
+        background: rgba(0,0,0,0.4);
+        padding: 12px 20px;
+        border-radius: 12px;
+        backdrop-filter: blur(6px);
+        text-align: center;
+    }
+
+    /* Text styling */
+    #mainCarousel h3 {
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    #mainCarousel p {
+        font-size: 14px;
+    }
+
+.page-enter {
+    animation: formOpen 0.35s ease-out;
+}
+
+@keyframes formOpen {
+    0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+
+    60% {
+        opacity: 1;
+        transform: translateY(-5px) scale(1.02);
+    }
+
+    100% {
+        transform: translateY(0) scale(1);
+    }
+}
+/* Hidden by default */
+.form-panel {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: all 0.4s ease;
+}
+    /* Show animation */
+    .form-panel.show {
+        max-height: 500px;
+        opacity: 1;
+        margin-top: 10px;
+    }
+    /* Your existing style */
+    .form-panel form {
+        background: linear-gradient(135deg, #ffffff, #f8f9fa);
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid #ff8c00;
+        box-shadow: 0 10px 25px rgba(255,140,0,0.2);
+    }
+
+.home-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: #2c3e50 !important;
+    text-decoration: none;
+    margin-left: 10px;
+    transition: 0.3s;
+    padding: 4px 10px;
+    margin-left: 15px;
+    border-radius: 6px;
+}
+
+    .home-link:hover {
+        color: #ff8c00 !important;
+        background: #fff3e6;
+    }
+/* Card styling */
+.work-card {
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+}
+/* Inputs */
+.input-custom {
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+    .input-custom:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 5px rgba(13,110,253,0.3);
+    }
+/* Scope box */
+.scope-box {
+    background: #f8fafc;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+/* Checkbox style */
+.scope-item {
+    background: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid #d1d5db;
+    cursor: pointer;
+    transition: 0.3s;
+}
+    /* Hover effect */
+    .scope-item:hover {
+        background: #0d6efd;
+        color: white;
+        border-color: #0d6efd;
+    }
+    /* Checked effect */
+    .scope-item input:checked + span {
+        font-weight: bold;
+    }
+
+table tbody tr:hover {
+    background-color: #f1f5f9;
+}
+
+@keyframes fadeSlide {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes floatDots {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.form-panel {
+    display: none;
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+    .form-panel.show {
+        display: block;
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.panel {
+    border-radius: 0;
+}
+
+.panel-heading {
+    padding: 5px 15px;
+    height: 40px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.panel-body {
+    padding-top: 22px;
+    background-color: #DDEEF1;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+}
+
+.sticky-header {
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    color: #000;
+}
+
+.sticky-footer {
+    margin-top: auto;
+    z-index: 1000;
+}
+
+.custom-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-right: 20px;
+}
+
+    .custom-footer button {
+        margin-left: 10px;
+    }
+
+.select-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.stepper .step-divider {
+    width: 30px;
+    height: 2px;
+    background: #dee2e6;
+}
+
+.step-pane {
+    display: none;
+}
+
+.quote-panel {
+    background: #eaf6fb;
+    border: 1px solid #d7e9f0;
+    border-radius: 16px;
+}
+
+    .quote-panel .form-control {
+        background: #fff;
+        border: 1px solid #cfd8dc;
+        height: 38px;
+    }
+
+    .quote-panel label {
+        font-weight: 600;
+        font-size: 13px;
+        color: #355;
+    }
+
+.chip-tabs .nav-link {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    margin-right: 8px;
+    border-radius: 999px;
+    padding: 6px 12px;
+    color: #333;
+}
+
+    .chip-tabs .nav-link.active {
+        background: var(--bs-primary);
+        color: #fff;
+        border-color: var(--bs-primary);
+    }
+
+.compact-table th, .compact-table td {
+    font-size: 12px;
+    padding: 6px 8px;
+    vertical-align: middle;
+}
+
+.quote-grid .table {
+    border-color: #e5e7eb;
+}
+
+    .quote-grid .table thead th {
+        background: #f8fafc !important;
+    }
+
+.work-hero, .work-scene, .ambient {
+    display: none !important;
+}
+/* SAP-style compact form */
+.sap-input {
+    height: 32px;
+    font-size: 13px;
+    border: 1px solid #c8c8c8;
+    border-radius: 3px;
+    padding: 4px 8px;
+    background-color: #fff;
+}
+
+    .sap-input:focus {
+        border-color: #0d6efd;
+        box-shadow: none;
+    }
+
+.sap-label {
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 2px;
+}
+
+.sap-row {
+    margin-bottom: 8px;
+}
+/* SAP-style table */
+.sap-table {
+    font-size: 13px;
+}
+
+    .sap-table th {
+        background-color: #f5f5f5;
+        font-weight: 600;
+        padding: 6px;
+        border: 1px solid #ddd;
+    }
+
+    .sap-table td {
+        padding: 4px;
+        border: 1px solid #ddd;
+    }
+
+    .sap-table input {
+        border: none;
+        width: 100%;
+        height: 28px;
+    }
+
+.table input {
+    border: none;
+    text-align: center;
+}
+
+.module-card {
+    cursor: pointer;
+    border-radius: 12px;
+    transition: 0.3s;
+    background: #f8f9fa;
+    border-left: 5px solid #0d6efd;
+}
+
+    .module-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        background: #ffffff;
+    }
+
+/* KPI styling */
+.card h3 {
+    font-weight: bold;
+}
+/* 
+.module-card {
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+    .module-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    */
+
+.dashboard-card {
+    border-radius: 12px;
+    transition: 0.3s;
+}
+
+    .dashboard-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+.dashboard-banner {
+    width: 100%;
+    height: 350px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+#imageContainer {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+#allDashboardSection {
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+/* EXCEL STYLE HEADER */
+.excel-header th {
+    background: #8bc34a;
+    color: black;
+    font-weight: 600;
+    text-align: center;
+    vertical-align: middle;
+    border: 1px solid #333;
+    padding: 6px;
+}
+
+/* TABLE STRUCTURE */
+.table {
+    border-collapse: collapse;
+}
+
+    /* CELL BORDER */
+    .table th,
+    .table td {
+        border: 1px solid #333;
+    }
+    .table td, .table th {
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    .table input {
+        width: 70px; /* 🔥 control width */
+        min-width: 60px;
+        padding: 4px;
+        text-align: center;
+    }
+
+    /* For long columns like carcase/shutter */
+    .table td:nth-child(5) input,
+    .table td:nth-child(6) input,
+    .table td:nth-child(7) input,
+    .table td:nth-child(8) input {
+        width: 80px;
+    }
+
+    /* Fix hardware + small columns */
+    .table td:nth-child(9) input,
+    .table td:nth-child(10) input,
+    .table td:nth-child(11) input,
+    .table td:nth-child(12) input,
+    .table td:nth-child(13) input,
+    .table td:nth-child(14) input,
+    .table td:nth-child(15) input {
+        width: 65px;
+    }
+
+    /* BODY STYLE (LIGHT PINK LIKE YOUR EXCEL) */
+    .table tbody td {
+        background-color: #f8d7da;
+        text-align: center;
+    }
+
+        /* LEFT SIDE COLUMNS (WHITE LIKE EXCEL) */
+        .table tbody td:nth-child(-n+4) {
+            background: #ffffff;
+        }
+
+/* TOTAL ROW */
+tfoot {
+    background: #ffe082;
+    font-weight: bold;
+}
+
+/* FIX HEADER HEIGHT */
+.excel-header tr:first-child th {
+    height: 45px;
+}
+
+/* BHK COLUMN FIX */
+.bhk-input {
+    min-width: 120px;
+    text-align: center;
+}
+.table-responsive {
+    overflow-x: auto;
+}
+.card {
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+    box-shadow: none;
+    padding: 8px !important;
+}
+
+.table td {
+    padding: 3px 6px;
+    font-size: 12px;
+}
+
+h6 {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+table td, table th {
+    vertical-align: middle;
+    text-align: center;
+}
+
+td:last-child {
+    width: 80px;
+}
+
+.btn-danger {
+    padding: 4px 8px;
+}

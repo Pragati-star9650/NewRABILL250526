@@ -1,0 +1,19 @@
+﻿@model RABillProject.Models.PropertyType
+
+<div class="container mt-4">
+    <div class="card p-4">
+        <h3>Edit Property Type</h3>
+
+        <form asp-action="EditPropertyType" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label>Name</label>
+                <input asp-for="Name" class="form-control" />
+            </div>
+
+            <button class="btn btn-success">Update</button>
+            <a href="/Master/PropertyType" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

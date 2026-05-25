@@ -1,0 +1,42 @@
+@model RABillProject.Models.WorkStages
+@{
+    var workTypes = ViewBag.WorkTypes as IEnumerable<RABillProject.Models.WorkType> ?? Enumerable.Empty<RABillProject.Models.WorkType>();
+}
+
+<div class="container mt-4">
+    <div class="card p-4">
+        <h3>Edit Work Stage</h3>
+
+        <form asp-action="EditWorkStages" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label>Name</label>
+                <input asp-for="Name" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label>Description</label>
+                <input asp-for="Description" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label>% Complete</label>
+                <input asp-for="Sequence" type="number" min="0" max="100" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label>Work Type</label>
+                <select asp-for="WorkTypeId" class="form-select">
+                    @foreach (var wt in workTypes)
+                    {
+                        <option value="@wt.Id" selected="@(wt.Id == Model.WorkTypeId)">@wt.Name</option>
+                    }
+                </select>
+            </div>
+
+            <button class="btn btn-success">Update</button>
+            <a href="/Master/WorkStages" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

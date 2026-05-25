@@ -1,0 +1,198 @@
+﻿@{
+    ViewData["Title"] = "Property Work Status";
+    ViewData["Breadcrumb"] = new List<(string name, string url)>
+    {
+        ("Home", "/"),
+        ("RA Bill", "/WorkOrder/Hub"),
+        ("Property Work Status", "")
+    };
+}
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2ede8;--card:#fff;--ink:#1a1a1a;--ink-mid:#4a4a4a;--ink-soft:#888;--border:#e0dbd4;--accent:#c8922a;--accent-lt:#fdf3e3;--navy:#0f1e2e;--green:#1a7a42;--green-lt:#e6f5ec;--red:#c0392b;--red-lt:#fdecea;--radius:10px;--shadow:0 1px 6px rgba(0,0,0,.07),0 2px 16px rgba(0,0,0,.05);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body,input,select,button{font-family:'DM Sans',sans-serif;}
+.pg{background:var(--bg);min-height:calc(100vh - 54px);padding:28px 32px;}
+.pg-head{margin-bottom:22px;}
+.pg-title{font-size:26px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:10px;}
+.pg-sub{font-size:13px;color:var(--ink-soft);margin-top:4px;}
+.filter-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:18px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;box-shadow:var(--shadow);}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);}
+.fi{padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;font-size:13px;color:var(--ink);background:#fff;min-width:170px;}
+.fi:focus{outline:none;border-color:var(--accent);}
+.btn-clear{padding:8px 18px;background:#fff;border:1.5px solid var(--border);border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink-mid);}
+.btn-clear:hover{border-color:var(--red);color:var(--red);}
+.count-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.count-text{font-size:13.5px;font-weight:700;color:var(--ink-mid);}
+.count-text span{color:var(--accent);}
+.badge-row{display:flex;gap:8px;}
+.badge{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:2px solid transparent;transition:.15s;}
+.badge-all{background:#0f1e2e;color:#fff;}
+.badge-open{background:var(--green-lt);color:var(--green);border-color:#b8e0c8;}
+.badge-closed{background:#f5f5f5;color:var(--ink-mid);border-color:var(--border);}
+.badge:not(.badge-all):not(.badge-open):not(.badge-closed){opacity:.55;}
+.badge:hover{opacity:1;}
+.tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead tr{background:var(--navy);}
+thead th{padding:11px 12px;text-align:left;font-size:10.5px;font-weight:700;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#faf8f5;}
+tbody td{padding:11px 12px;vertical-align:middle;}
+.wo-no{font-family:'DM Mono',monospace;font-weight:700;font-size:12.5px;color:var(--navy);}
+.client-name{color:var(--accent);font-weight:600;cursor:pointer;}
+.scope-cell{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-mid);}
+.status-badge{display:inline-block;padding:3px 11px;border-radius:12px;font-size:11px;font-weight:700;}
+.s-open{background:var(--green-lt);color:var(--green);}
+.s-closed{background:#f5f5f5;color:var(--ink-mid);}
+.pws-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;}
+.pws-yes{background:#1a5c9e;color:#fff;font-size:12px;padding:4px 12px;border-radius:6px;}
+.pws-no{background:#fafafa;color:#aaa;border:1.5px dashed #ccc;font-size:11px;padding:3px 10px;border-radius:6px;}
+tbody tr.row-has-pws{background:#f0f7ff;}
+tbody tr.row-has-pws:hover{background:#e4f0fc;}
+tbody tr.row-has-pws td:first-child{border-left:4px solid #1a5c9e;}
+tbody tr.row-no-pws td:first-child{border-left:4px solid transparent;}
+.action-cell{display:flex;gap:6px;align-items:center;justify-content:flex-end;}
+.btn-open{background:var(--accent);color:#fff;padding:5px 14px;border:none;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;}
+.btn-open:hover{background:#a87420;}
+.btn-view{background:#1a5c9e;color:#fff;padding:5px 14px;border:none;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;}
+.btn-view:hover{background:#144a82;}
+.empty{text-align:center;padding:48px;color:var(--ink-soft);font-size:13px;}
+</style>
+
+<div class="pg">
+  <div class="pg-head">
+    <div class="pg-title">✅ Property Work Status</div>
+    <div class="pg-sub">Showing only work orders with an existing abstract</div>
+  </div>
+
+  <div class="filter-card">
+    <div class="fg">
+      <div class="fl">Document No.</div>
+      <input class="fi" id="f-docno" placeholder="WO-0001" oninput="applyFilter()">
+    </div>
+    <div class="fg">
+      <div class="fl">Client Name</div>
+      <input class="fi" id="f-client" placeholder="Search client…" oninput="applyFilter()">
+    </div>
+    <button class="btn-clear" onclick="clearFilter()">✕ Clear</button>
+  </div>
+
+  <div class="count-row">
+    <div class="count-text">Work Orders (<span id="count-shown">0</span> / <span id="count-total">0</span>)</div>
+    <div class="badge-row">
+      <span class="badge badge-all" id="b-all" onclick="setStatus('all')">All <span id="c-all">0</span></span>
+      <span class="badge badge-open" id="b-open" onclick="setStatus('open')">• Open <span id="c-open">0</span></span>
+      <span class="badge badge-closed" id="b-closed" onclick="setStatus('closed')">Closed <span id="c-closed">0</span></span>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Doc No.</th>
+          <th>Client</th>
+          <th>Project</th>
+          <th>Scope of Work</th>
+          <th>Contractor</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>PWS Data</th>
+          <th style="text-align:right">Action</th>
+        </tr>
+      </thead>
+      <tbody id="tbl-body">
+        <tr><td colspan="9" class="empty">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+var allData=[], statusFlt='all';
+
+document.addEventListener('DOMContentLoaded', async function(){
+    try{
+        var r=await fetch('/PropertyWorkStatus/GetPWSList');
+        allData=await r.json();
+    }catch(e){allData=[];}
+    updateCounts();
+    applyFilter();
+});
+
+function updateCounts(){
+    var total=allData.length;
+    var open=allData.filter(function(w){return(w.status||'').toLowerCase()==='open';}).length;
+    var closed=allData.filter(function(w){return(w.status||'').toLowerCase()==='closed';}).length;
+    document.getElementById('c-all').textContent=total;
+    document.getElementById('c-open').textContent=open;
+    document.getElementById('c-closed').textContent=closed;
+    document.getElementById('count-total').textContent=total;
+}
+
+function setStatus(s){
+    statusFlt=s;
+    ['all','open','closed'].forEach(function(k){
+        document.getElementById('b-'+k).style.opacity=k===s?'1':'.5';
+    });
+    applyFilter();
+}
+
+function applyFilter(){
+    var docno=(document.getElementById('f-docno').value||'').toLowerCase().trim();
+    var client=(document.getElementById('f-client').value||'').toLowerCase().trim();
+    var filtered=allData.filter(function(w){
+        if(statusFlt!=='all'&&(w.status||'').toLowerCase()!==statusFlt)return false;
+        if(docno){
+            var woNorm=(w.workOrderNo||'').toLowerCase().replace(/^wo-0*/,'');
+            var srchNorm=docno.replace(/^wo-0*/,'');
+            var fullMatch=(w.workOrderNo||'').toLowerCase().includes(docno);
+            var numMatch=srchNorm.length>0&&woNorm.startsWith(srchNorm);
+            if(!fullMatch&&!numMatch)return false;
+        }
+        if(client&&!(w.client||'').toLowerCase().includes(client))return false;
+        return true;
+    });
+    document.getElementById('count-shown').textContent=filtered.length;
+    renderTable(filtered);
+}
+
+function clearFilter(){
+    document.getElementById('f-docno').value='';
+    document.getElementById('f-client').value='';
+    statusFlt='all';
+    ['all','open','closed'].forEach(function(k){document.getElementById('b-'+k).style.opacity='1';});
+    applyFilter();
+}
+
+function renderTable(data){
+    var tb=document.getElementById('tbl-body');
+    if(!data.length){tb.innerHTML='<tr><td colspan="9" class="empty">No work orders found.</td></tr>';return;}
+    tb.innerHTML=data.map(function(w){
+        var sCls=(w.status||'').toLowerCase()==='open'?'s-open':'s-closed';
+        var pwsBadge=w.hasPWS
+            ?'<span class="pws-badge pws-yes">✔ Data Filled</span>'
+            :'<span class="pws-badge pws-no">— Pending</span>';
+        var actionBtn=w.hasPWS
+            ?'<button class="btn-view" onclick="openPWS('+w.id+')">👁 View</button>'
+            :'<button class="btn-open" onclick="openPWS('+w.id+')">+ Create</button>';
+        return'<tr class="'+(w.hasPWS?'row-has-pws':'row-no-pws')+'">'
+            +'<td class="wo-no">'+esc(w.workOrderNo)+'</td>'
+            +'<td><span class="client-name" onclick="openPWS('+w.id+')">'+esc(w.client)+'</span></td>'
+            +'<td>'+esc(w.project||'—')+'</td>'
+            +'<td class="scope-cell" title="'+esc(w.scopeOfWork||'')+'">'+esc(w.scopeOfWork||'—')+'</td>'
+            +'<td style="color:var(--ink-soft);font-size:11.5px">'+esc((w.contractor||'—').substring(0,28)+((w.contractor||'').length>28?'…':''))+'</td>'
+            +'<td style="font-family:\'DM Mono\',monospace;font-size:11.5px">'+esc(w.date||'—')+'</td>'
+            +'<td><span class="status-badge '+sCls+'">'+esc(w.status||'—')+'</span></td>'
+            +'<td>'+pwsBadge+'</td>'
+            +'<td class="action-cell">'+actionBtn+'</td>'
+            +'</tr>';
+    }).join('');
+}
+
+function openPWS(woId){window.location.href='/PropertyWorkStatus?woId='+woId;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+</script>

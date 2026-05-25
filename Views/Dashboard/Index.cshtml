@@ -1,0 +1,389 @@
+﻿<div class="container-fluid mt-3">
+
+  <h2 class="fw-bold">📊 Dashboard</h2>
+    <div class="row g-3">
+
+        <!-- Sales -->
+        <div class="col-md-4">
+            <div class="card p-2">
+                <h6>Sales Trend</h6>
+                <canvas id="salesChart" height="150"></canvas>
+            </div>
+        </div>
+
+        <!-- Purchase -->
+        <div class="col-md-4">
+            <div class="card p-2">
+                <h6>Purchase Trend</h6>
+                <canvas id="purchaseChart" height="150"></canvas>
+            </div>
+        </div>
+
+        <!-- Cash Flow -->
+        <div class="col-md-4">
+            <div class="card p-2">
+                <h6>Cash In/Out Flow</h6>
+                <table class="table table-sm">
+                    <tr><td>Net Flow</td><td class="text-end">₹ 6,59,57,457</td></tr>
+                    <tr><td>Inflow</td><td class="text-end">₹ 12,58,82,126</td></tr>
+                    <tr><td>Outflow</td><td class="text-end">₹ 5,99,24,669</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Trading Details -->
+        <div class="col-md-4">
+            <div class="card p-2">
+                <h6>Trading Details</h6>
+                <table class="table table-sm">
+                    <tr><td>Gross Profit</td><td class="text-end">₹ 10,81,68,022</td></tr>
+                    <tr><td>Net Profit</td><td class="text-end">₹ 10,04,40,066</td></tr>
+                    <tr><td>Sales</td><td class="text-end">₹ 28,73,92,481</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Assets -->
+        <div class="col-md-4">
+            <div class="card p-2">
+                <h6>Assets / Liabilities</h6>
+                <table class="table table-sm">
+                    <tr><td>Assets</td><td class="text-end">₹ 66,05,13,201</td></tr>
+                    <tr><td>Liabilities</td><td class="text-end">₹ 17,70,02,588</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Receivables -->
+        <div class="col-md-4">
+            <div class="card p-2">
+                <h6>Receivables / Payables</h6>
+                <table class="table table-sm">
+                    <tr><td>Receivables</td><td class="text-end">₹ 23,39,10,818</td></tr>
+                    <tr><td>Payables</td><td class="text-end">₹ 15,94,88,310</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bank -->
+        <div class="col-md-4">
+            <div class="card p-2">
+                <h6>Cash / Bank</h6>
+                <table class="table table-sm">
+                    <tr><td>Cash</td><td class="text-end">₹ 56,33,537</td></tr>
+                    <tr><td>Bank</td><td class="text-end">₹ 10,51,00,735</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Inventory -->
+        <div class="col-md-4">
+            <div class="card p-2">
+                <h6>Inventory</h6>
+                <table class="table table-sm">
+                    <tr><td>Stock</td><td class="text-end">13,67,722</td></tr>
+                    <tr><td>Value</td><td class="text-end">₹ 28,81,25,315</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Ratios -->
+        <div class="col-md-4">
+            <div class="card p-2">
+                <h6>Accounting Ratios</h6>
+                <table class="table table-sm">
+                    <tr><td>Inventory Turnover</td><td class="text-end">210</td></tr>
+                    <tr><td>ROI</td><td class="text-end">82%</td></tr>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const months = ["Apr", "May", "Jun", "Jul", "Aug", "Sep",
+    "Oct", "Nov", "Dec", "Jan", "Feb", "Mar"];
+
+    const salesData = [12, 19, 10, 15, 22, 18, 25, 30, 28, 35, 40, 50];
+    const purchaseData = [8, 14, 9, 12, 18, 15, 20, 22, 19, 28, 26, 30];
+
+    // SALES
+    new Chart(document.getElementById("salesChart"), {
+    type: "line",
+    data: {
+    labels: months,
+    datasets: [{
+    data: salesData,
+    borderWidth: 2,
+    tension: 0.3
+    }]
+    },
+    options: {
+    responsive: true,
+    plugins: {
+    legend: { display: false }
+    },
+    elements: {
+    point: {
+    radius: 4,
+    hoverRadius: 6
+    }
+    }
+    }
+    });
+
+    // PURCHASE
+    new Chart(document.getElementById("purchaseChart"), {
+    type: "line",
+    data: {
+    labels: months,
+    datasets: [{
+    data: purchaseData,
+    borderWidth: 2,
+    tension: 0.3
+    }]
+    },
+    options: {
+    responsive: true,
+    plugins: {
+    legend: { display: false }
+    },
+    elements: {
+    point: {
+    radius: 4,
+    hoverRadius: 6
+    }
+    }
+    }
+    });
+</script>
+
+<!-- HEADER -->
+<div class="container-fluid mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-3">Dashboard</h4>
+
+        <div>
+            <button class="btn btn-dark me-2" onclick="toggleAll()">📊 View All Dashboard</button>
+            <a href="/WorkOrder" class="btn btn-primary">+ New Work Order</a>
+        </div>
+    </div>
+    <!-- HEADER 
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">📊 Dashboard</h2>
+        <a href="/WorkOrder" class="btn btn-primary">+ New Work Order</a>
+    </div>
+    -->
+
+    <!-- KPI CARDS -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary p-3 shadow">
+                <h6>Total Work Orders</h6>
+                <h3>125</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-warning p-3 shadow">
+                <h6>Pending</h6>
+                <h3>45</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success p-3 shadow">
+                <h6>Completed</h6>
+                <h3>70</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-danger p-3 shadow">
+                <h6>Delayed</h6>
+                <h3>10</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODULE CARDS -->
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card module-card text-center p-4"
+                 onclick="showImage('/Image/quality-analysis.jpg', 'Accounting Dashboard')"
+                 @*onclick="showImage('/Image/quality-analysis.jpg')">*@
+                <h5>📊 Accounting</h5>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card module-card text-center p-4"
+                 onclick="showImage('/Image/schedule-dispatch.jpg', 'Payroll Dashboard')"
+                @* onclick="showImage('/Image/schedule-dispatch.jpg')">  *@
+                <h5>💰 Payroll</h5>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card module-card text-center p-4"
+                 onclick="showImage('/Image/production.jpg', 'Production Dashboard')"
+                 @* onclick="showImage('/Image/production.jpg')"> *@
+                <h5>🏭 Production</h5>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card module-card text-center p-4"
+                 onclick="showImage('/Image/Production-1.jpg', 'Production Summary')"
+                @*  onclick="showImage('/Image/Production-1.jpg')"> *@
+                <h5>📈 Production Summary</h5>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card module-card text-center p-4"
+                 onclick="showImage('/Image/Production-3.jpg', 'WorkOrder Flow')"
+                 @* onclick="showImage('/Image/Production-3.jpg')"> *@
+                <h5>🔄 WorkOrder Flow</h5>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card module-card text-center p-4"
+                 onclick="showImage('/Image/Sales-1.jpg', 'Sales Analysis')"
+                 @* onclick="showImage('/Image/Sales-1.jpg')"> *@
+                <h5>📉 Sales Analysis</h5>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<div id="allDashboardSection" style="display:none;" class="mt-5">
+
+    <h3 class="mb-4 fw-bold text-center">📊 All Dashboards</h3>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <div class="card shadow p-3">
+                <h5>📊 Accounting</h5>
+                <img src="/Image/quality-analysis.jpg" class="img-fluid rounded" />
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow p-3">
+                <h5>💰 Payroll</h5>
+                <img src="/Image/schedule-dispatch.jpg" class="img-fluid rounded" />
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow p-3">
+                <h5>🏭 Production</h5>
+                <img src="/Image/production.jpg" class="img-fluid rounded" />
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow p-3">
+                <h5>📈 Production Summary</h5>
+                <img src="/Image/Production-1.jpg" class="img-fluid rounded" />
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow p-3">
+                <h5>🔄 WorkOrder Flow</h5>
+                <img src="/Image/Production-3.jpg" class="img-fluid rounded" />
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow p-3">
+                <h5>📉 Sales Analysis</h5>
+                <img src="/Image/Sales-1.jpg" class="img-fluid rounded" />
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL (IMAGE VIEW) -->
+<div class="row mt-5" id="imageContainer" style="display:none;">
+    <div class="col-md-12">
+        <div class="card shadow-lg p-3">
+
+            <!-- TITLE -->
+            <h4 id="imageTitle" class="mb-3 fw-bold text-center"></h4>
+
+            <!-- IMAGE -->
+            <img id="dashboardImage"
+                 src=""
+                 style="width:100%; height:auto; border-radius:10px;" />
+
+        </div>
+    </div>
+</div>
+<!--
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content p-3">
+            <img id="dashboardImage"
+                 src=""
+                 style="width:100%; height:auto; border-radius:10px;" />
+        </div>
+    </div>
+</div>
+-->
+
+<!-- SCRIPT -->
+
+<script>
+    function showImage(path, title) {
+
+        // Set image + title
+        document.getElementById("dashboardImage").src = path;
+        document.getElementById("imageTitle").innerText = title;
+
+        // Show container
+        let container = document.getElementById("imageContainer");
+        container.style.display = "block";
+
+        // Smooth scroll
+        container.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+</script>
+
+<script>
+    function toggleAll() {
+        let section = document.getElementById("allDashboardSection");
+
+        if (section.style.display === "none") {
+            section.style.display = "block";
+
+            section.scrollIntoView({
+                behavior: "smooth"
+            });
+
+        } else {
+            section.style.display = "none";
+        }
+    }
+</script>
+<!--
+<script>
+    function showImage(path) {
+        document.getElementById("dashboardImage").src = path;
+        var modal = new bootstrap.Modal(document.getElementById('imageModal'));
+        modal.show();
+    }
+</script>
+-->

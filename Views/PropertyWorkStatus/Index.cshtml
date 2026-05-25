@@ -1,0 +1,1000 @@
+@model RABillProject.Models.ViewModels.PropertyWorkStatusVM
+
+@{
+    ViewData["Title"] = "Property Work Status";
+    ViewData["Breadcrumb"] = new List<(string name, string url)>
+    {
+        ("Home", "/"),
+        ("Property Work Status", "")
+    };
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    *, *::before, *::after { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; }
+    body, .container-fluid { font-size: 13.5px; color: #212529; }
+    input, select, textarea, button { font-size: 13px; }
+
+    /* ── HEADER ── */
+    .pws-header { background:linear-gradient(135deg,#1e1e2f 0%,#2c3e50 100%);color:#fff;padding:14px 20px;border-radius:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 15px rgba(0,0,0,.2);position:relative;overflow:hidden; }
+    .pws-header h4 { margin:0;font-weight:700;font-size:18px; }
+    .pws-header small { color:rgba(255,255,255,.6);font-size:12px; }
+
+    /* ── BUBBLES ── */
+    .pws-bubbles { position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:10px; }
+    .pws-bubble { position:absolute;bottom:-20px;border-radius:50%;background:rgba(255,140,0,.15);animation:bubbleRise linear infinite; }
+    .pws-bubble:nth-child(1){width:18px;height:18px;left:5%;animation-duration:6s;}
+    .pws-bubble:nth-child(2){width:12px;height:12px;left:15%;animation-duration:8s;animation-delay:1s;}
+    .pws-bubble:nth-child(3){width:22px;height:22px;left:30%;animation-duration:7s;animation-delay:2s;}
+    .pws-bubble:nth-child(4){width:10px;height:10px;left:50%;animation-duration:9s;animation-delay:.5s;}
+    .pws-bubble:nth-child(5){width:16px;height:16px;left:65%;animation-duration:6.5s;animation-delay:1.5s;}
+    .pws-bubble:nth-child(6){width:20px;height:20px;left:80%;animation-duration:8s;animation-delay:3s;}
+    .pws-bubble:nth-child(7){width:14px;height:14px;left:90%;animation-duration:7.5s;animation-delay:2.5s;}
+    @@keyframes bubbleRise { 0%{transform:translateY(0);opacity:.7} 100%{transform:translateY(-80px);opacity:0} }
+
+    /* ── WO SELECTOR CARD ── */
+    .wo-selector-card { background:#fff;border:1px solid #e2e6ea;border-radius:10px;padding:14px 18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06); }
+    .wo-selector-title { font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6c757d;margin-bottom:10px;display:flex;align-items:center;gap:6px; }
+    .wo-search-wrap { position:relative;flex:1; }
+    .wo-search-wrap input { width:100%;border:1.5px solid #dee2e6;border-radius:7px;padding:7px 12px 7px 34px;font-size:13px;outline:none;transition:.2s; }
+    .wo-search-wrap input:focus { border-color:#ff8c00;box-shadow:0 0 0 3px rgba(255,140,0,.12); }
+    .wo-search-icon { position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#adb5bd;font-size:14px; }
+    .wo-dropdown { position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1.5px solid #dee2e6;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:999;max-height:260px;overflow-y:auto;display:none; }
+    .wo-dropdown.open { display:block; }
+    .wo-item { padding:9px 14px;cursor:pointer;border-bottom:1px solid #f0f0f0;transition:.15s; }
+    .wo-item:hover { background:#fff8ee; }
+    .wo-item:last-child { border-bottom:none; }
+    .wo-item .wo-no { font-weight:700;color:#1e1e2f;font-size:12.5px; }
+    .wo-item .wo-meta { font-size:11.5px;color:#6c757d;margin-top:1px; }
+    .wo-item .wo-badge { font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600; }
+    .badge-open   { background:#d1fae5;color:#065f46; }
+    .badge-closed { background:#fee2e2;color:#991b1b; }
+
+    /* ── WO DETAILS CARD (Image-2 style) ── */
+    .wo-detail-card { display:none;background:#fff;border:1px solid #e2e6ea;border-radius:10px;padding:16px 18px;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.06); }
+    .wo-detail-card.visible { display:block; }
+    .wo-detail-title { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#6c757d;padding-bottom:10px;border-bottom:1px solid #e2e6ea;margin-bottom:14px; }
+    .wo-fg { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px; }
+    .wo-fg-full { grid-column:1/-1; }
+    .wo-fl { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6c757d;margin-bottom:4px; }
+    .wo-fi { padding:8px 11px;border:1.5px solid #e2e6ea;border-radius:7px;font-size:13px;color:#1e1e2f;background:#f5f2ee;width:100%;font-family:inherit; }
+    .wo-fi.accent { color:#ff8c00;font-weight:700; }
+    .wo-fi-status { display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700; }
+    .wo-detail-footer { display:flex;justify-content:flex-end;padding-top:10px;border-top:1px solid #e2e6ea;margin-top:4px; }
+    .wo-clear-btn { background:#fff0f0;border:1.5px solid #f5c6cb;color:#842029;border-radius:7px;padding:5px 14px;cursor:pointer;font-size:12px;font-weight:600;transition:.2s; }
+    .wo-clear-btn:hover { background:#f8d7da; }
+
+    /* ── KPI ROW ── */
+    .kpi-row { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px; }
+    .kpi-card { background:#fff;border:1px solid #e2e6ea;border-radius:8px;padding:7px 14px;border-top:2px solid #ff8c00;display:flex;align-items:center;gap:10px;min-width:130px;flex:1; }
+    .kpi-card .kv { font-size:18px;font-weight:800;color:#1e1e2f; }
+    .kpi-card .kl { font-size:10px;letter-spacing:.4px;text-transform:uppercase;color:#6c757d;line-height:1.3; }
+
+    /* ── TABS ── */
+    .pws-tab-nav { display:flex;gap:4px;flex-wrap:wrap;background:#fff;padding:8px 12px;border-radius:10px;border:1px solid #e2e6ea;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06); }
+    .pws-tab-btn { background:#f8f9fa;border:1px solid #dee2e6;color:#495057;border-radius:6px;padding:6px 13px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:5px;font-size:12.5px; }
+    .pws-tab-btn:hover { background:#fff3e0;border-color:#ff8c00;color:#ff8c00; }
+    .pws-tab-btn.active { background:#ff8c00;border-color:#ff8c00;color:#fff;box-shadow:0 3px 10px rgba(255,140,0,.3); }
+    .pws-tab-panel { display:none; }
+    .pws-tab-panel.active { display:block;animation:fadeSlideIn .25s ease; }
+    @@keyframes fadeSlideIn { from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)} }
+
+    /* ── PROP TYPE BAR ── */
+    .prop-type-bar { display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#f8f9fa;border:1px solid #e2e6ea;border-radius:8px;padding:8px 12px;margin-bottom:14px; }
+    .prop-type-bar label { font-size:11.5px;font-weight:700;color:#6c757d;text-transform:uppercase;letter-spacing:.3px;margin-right:4px;white-space:nowrap; }
+    .prop-btn { background:#fff;border:1.5px solid #dee2e6;color:#495057;border-radius:6px;padding:5px 14px;font-weight:500;cursor:pointer;transition:all .2s;font-size:12.5px;white-space:nowrap; }
+    .prop-btn:hover { background:#fff3e0;border-color:#ff8c00;color:#ff8c00; }
+    .prop-btn.active { background:#1e1e2f;border-color:#1e1e2f;color:#fff; }
+
+    /* ── CARD ── */
+    .pws-card { background:#fff;border:1px solid #e2e6ea;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);overflow:hidden;margin-bottom:12px; }
+    .pws-card-header { background:#1e1e2f;color:#fff;padding:9px 16px;font-weight:600;display:flex;justify-content:space-between;align-items:center;font-size:13.5px; }
+    .pws-card-body { padding:14px; }
+
+    /* ── WO CONTEXT BANNER ── */
+    .wo-context-banner { display:none;background:linear-gradient(90deg,#fff8ee,#fff3e0);border:1px solid #ffd580;border-radius:7px;padding:7px 14px;margin-bottom:10px;font-size:12.5px; }
+    .wo-context-banner.visible { display:flex;align-items:center;gap:12px;flex-wrap:wrap; }
+    .wo-context-banner .ctx-item { display:flex;align-items:center;gap:5px; }
+    .wo-context-banner .ctx-label { color:#6c757d;font-size:11px;text-transform:uppercase; }
+    .wo-context-banner .ctx-val { font-weight:700;color:#1e1e2f; }
+
+    /* ── TOOLBAR ── */
+    .pws-toolbar { display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px; }
+    .btn-add { background:#ff8c00;color:#fff;border:none;border-radius:6px;padding:5px 13px;font-weight:600;cursor:pointer;transition:.2s; }
+    .btn-add:hover { background:#e67c00; }
+    .btn-save-data { background:#198754;color:#fff;border:none;border-radius:6px;padding:5px 13px;font-weight:600;cursor:pointer; }
+    .btn-save-data:hover { background:#146c43; }
+
+    /* ── TABLE ── */
+    .table-scroll { overflow-x:auto;border-radius:8px;border:1px solid #dee2e6; }
+    .pws-table { width:100%;border-collapse:collapse; }
+    .pws-table th { background:#1e1e2f;color:#fff;padding:6px 5px;text-align:center;font-weight:600;border:1px solid #2d2d3f;white-space:nowrap;font-size:11.5px; }
+    .pws-table td { padding:3px 4px;border:1px solid #dee2e6;vertical-align:middle;text-align:center;background:#fff;font-size:12.5px; }
+    .pws-table tbody tr:hover td { background:#fffbf5; }
+    .pws-table tfoot td { background:#ffe082 !important;font-weight:700;border:1px solid #f9a825; }
+    .pws-table input[type=number],.pws-table input[type=text],.pws-table input[type=date] { width:100%;min-width:38px;border:1px solid transparent;background:transparent;text-align:center;padding:2px 3px;border-radius:3px;transition:.2s; }
+    .pws-table input:focus { border-color:#ff8c00;background:#fff8ee;outline:none; }
+    .inp-left { text-align:left !important; }
+    .th-lower { background:#c8e6c9 !important;color:#1b5e20 !important; }
+    .th-upper { background:#bbdefb !important;color:#0d47a1 !important; }
+    .th-hw    { background:#ffe0b2 !important;color:#bf360c !important; }
+    .th-ward1 { background:#f3e5f5 !important;color:#4a148c !important; }
+    .th-ward2 { background:#e8f5e9 !important;color:#1b5e20 !important; }
+    .btn-del { background:#dc3545;color:#fff;border:none;border-radius:4px;padding:2px 6px;cursor:pointer; }
+    .btn-del:hover { background:#b02a37; }
+    .prop-badge { background:#fff3e0;border:1.5px solid #ff8c00;color:#e67c00;padding:3px 10px;border-radius:20px;font-weight:700;font-size:12px;margin-left:4px; }
+
+    /* ── STONE / CHALLAN ── */
+    .stone-hdr { background:#2c3e50;color:#fff;padding:6px 12px;font-weight:600;border-radius:6px 6px 0 0; }
+    .challan-title { background:linear-gradient(90deg,#1e1e2f,#2c3e50);color:#fff;padding:7px 14px;font-weight:600;border-radius:6px;margin-bottom:8px; }
+
+    /* ── NO WO PLACEHOLDER ── */
+    .no-wo-placeholder { text-align:center;padding:32px 20px;color:#adb5bd; }
+    .no-wo-placeholder i { font-size:36px;display:block;margin-bottom:10px; }
+    .no-wo-placeholder p { margin:0;font-size:14px; }
+</style>
+
+<div class="container-fluid py-2">
+
+    <!-- HEADER -->
+    <div class="pws-header">
+        <div class="pws-bubbles">
+            <div class="pws-bubble"></div><div class="pws-bubble"></div><div class="pws-bubble"></div>
+            <div class="pws-bubble"></div><div class="pws-bubble"></div><div class="pws-bubble"></div><div class="pws-bubble"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;position:relative;z-index:1">
+            <a href="/PropertyWorkStatus/List" style="color:rgba(255,255,255,.6);font-size:12px;font-weight:600;text-decoration:none;background:rgba(255,255,255,.1);padding:5px 12px;border-radius:6px;">‹ List</a>
+            <div>
+                <h4><i class="bi bi-clipboard-data me-2"></i>Property Work Status</h4>
+                <small id="hdrSubtitle">RA Bill Tracking System</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- WORK ORDER SELECT CARD -->
+    <div class="wo-selector-card" id="woSelectorCard">
+        <div class="wo-selector-title"><i class="bi bi-search"></i> Select Work Order</div>
+        <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+            <div style="flex:1;min-width:260px">
+                <div class="wo-fl" style="margin-bottom:4px">WORK ORDER (with Abstract)</div>
+                <select id="woSelectEl" class="wo-fi" style="width:100%;cursor:pointer;background:#fff" onchange="selectWOById(this.value)">
+                    <option value="">— Select a Work Order —</option>
+                </select>
+            </div>
+        </div>
+        <!-- WO DETAIL CARD -->
+        <div class="wo-detail-card" id="woInfoStrip">
+            <div class="wo-detail-title"><i class="bi bi-file-earmark-text me-2"></i>Work Order Details</div>
+            <div class="wo-fg">
+                <div><div class="wo-fl">Client</div><input class="wo-fi" id="infoClient" readonly value="—"></div>
+                <div><div class="wo-fl">Project</div><input class="wo-fi" id="infoProject" readonly value="—"></div>
+                <div><div class="wo-fl">Contractor</div><input class="wo-fi" id="infoContractor" readonly value="—"></div>
+            </div>
+            <div class="wo-fg" style="margin-bottom:12px">
+                <div class="wo-fg-full"><div class="wo-fl">Scope of Work</div><input class="wo-fi" id="infoScope" readonly value="—"></div>
+            </div>
+            <div class="wo-fg">
+                <div><div class="wo-fl">WO No.</div><input class="wo-fi accent" id="infoWoNo" readonly value="—"></div>
+                <div><div class="wo-fl">Bill No. (RA)</div><input class="wo-fi" id="infoBill" readonly value="—"></div>
+                <div><div class="wo-fl">Status</div><input class="wo-fi" id="infoStatus" readonly value="—"></div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- ACTIVITY DROPDOWN -->
+    <div class="pws-tab-nav" style="gap:10px;align-items:center;">
+        <div style="display:flex;align-items:center;gap:8px;">
+            <label style="font-size:12px;font-weight:700;color:#6c757d;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap">
+                <i class="bi bi-activity me-1" style="color:#ff8c00"></i>Activity:
+            </label>
+            <select id="activityDropdown" onchange="onActivityDropdownChange(this.value)"
+                style="padding:7px 32px 7px 12px;border:2px solid #ff8c00;border-radius:8px;font-size:13px;font-weight:700;color:#0f1923;background:#fff;cursor:pointer;appearance:none;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%23ff8c00' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 10px center;min-width:180px;">
+                <option value="kitchen" id="opt-kitchen"><i class="bi bi-grid-fill"></i> Activity (Kitchen)</option>
+                <option value="wardrobe" id="opt-wardrobe">Activity (Wardrobe)</option>
+            </select>
+        </div>
+        <button class="pws-tab-btn" id="tab-btn-challan" onclick="switchTab('challanSummary',this)" style="margin-left:auto"><i class="bi bi-receipt"></i> Challan Summary</button>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- ACTIVITY KITCHEN                           -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="pws-tab-panel active" id="tab-kitchen">
+        <div class="pws-card">
+            <div class="pws-card-header">
+                <span id="kPanelTitle"><i class="bi bi-grid-fill me-2"></i>Activity (Kitchen) — Tracking</span>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="prop-badge" id="kBadge">Studio</span>
+                    <button class="btn-add" id="kAddRowBtn" onclick="addKRow()"><i class="bi bi-plus-lg"></i> Add Row</button>
+                    <button class="btn-save-data" id="kSaveBtn" onclick="saveActivity('kitchen')"><i class="bi bi-save"></i> Save</button>
+                    <button class="btn-save-data" id="kEditBtn" style="display:none;background:#c8922a" onclick="unlockActivity('kitchen')"><i class="bi bi-pencil"></i> Edit</button>
+                </div>
+            </div>
+            <div class="pws-card-body">
+                <div class="prop-type-bar" id="kPropBar">
+                    <label><i class="bi bi-house me-1"></i>Property Type:</label>
+           
+                </div>
+                <div class="table-scroll">
+                    <table class="pws-table" id="kt_kitchen" style="min-width:860px">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">S.NO</th>
+                                <th rowspan="2">FLOOR</th>
+                                <th rowspan="2" style="min-width:65px">APARTMENT</th>
+                                <th rowspan="2">BHK</th>
+                                <th colspan="2" class="th-lower">LOWER</th>
+                                <th colspan="2" class="th-upper">UPPER</th>
+                                <th colspan="2" class="th-hw">HARDWARE</th>
+                                <th rowspan="2">STONE</th>
+                                <th rowspan="2">APOXY</th>
+                                <th rowspan="2">POLL</th>
+                                <th rowspan="2">SKIRTING</th>
+                                <th rowspan="2">PROFILE</th>
+                                <th rowspan="2">X</th>
+                            </tr>
+                            <tr>
+                                <th class="th-lower">CARCASE</th><th class="th-lower">SHUTTER</th>
+                                <th class="th-upper">CARCASE</th><th class="th-upper">SHUTTER</th>
+                                <th class="th-hw">HINGES</th><th class="th-hw">CHANNEL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kb_kitchen"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" style="font-weight:700;text-align:right">TOTAL</td>
+                                <td class="kt-tot">0</td><td class="kt-tot">0</td><td class="kt-tot">0</td><td class="kt-tot">0</td>
+                                <td class="kt-tot">0</td><td class="kt-tot">0</td><td class="kt-tot">0</td><td class="kt-tot">0</td>
+                                <td class="kt-tot">0</td><td class="kt-tot">0</td><td class="kt-tot">0</td><td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- ACTIVITY WARDROBE                          -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="pws-tab-panel" id="tab-wardrobe">
+        <div class="pws-card">
+            <div class="pws-card-header">
+                <span id="wPanelTitle"><i class="bi bi-box-seam me-2"></i>Activity (Wardrobe) — Tracking</span>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="prop-badge" id="wBadge">Studio Ward</span>
+                    <button class="btn-add" id="wAddRowBtn" onclick="addWRow()"><i class="bi bi-plus-lg"></i> Add Row</button>
+                    <button class="btn-save-data" id="wSaveBtn" onclick="saveActivity('wardrobe')"><i class="bi bi-save"></i> Save</button>
+                    <button class="btn-save-data" id="wEditBtn" style="display:none;background:#c8922a" onclick="unlockActivity('wardrobe')"><i class="bi bi-pencil"></i> Edit</button>
+                </div>
+            </div>
+            <div class="pws-card-body">
+                <!-- WO context banner inside wardrobe tab -->
+                <div class="prop-type-bar" id="wPropBar">
+                    <label><i class="bi bi-house me-1"></i>Property Type:</label>
+                   
+                </div>
+                <div class="table-scroll">
+                    <table class="pws-table" id="wt_wardrobe" style="min-width:820px">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">S.NO</th>
+                                <th rowspan="2">FLOOR</th>
+                                <th rowspan="2" style="min-width:65px">APARTMENT</th>
+                                <th rowspan="2">BHK</th>
+                                <th colspan="2" class="th-ward1">WARDROBE 1</th>
+                                <th colspan="2" class="th-ward2">WARDROBE 2</th>
+                                <th colspan="2" class="th-hw">HARDWARE</th>
+                                <th rowspan="2">FILLER</th>
+                                <th rowspan="2">HANDEL</th>
+                                <th rowspan="2" style="min-width:75px">REMARK</th>
+                                <th rowspan="2">X</th>
+                            </tr>
+                            <tr>
+                                <th class="th-ward1">CARCASE</th><th class="th-ward1">SHUTTER</th>
+                                <th class="th-ward2">CARCASE</th><th class="th-ward2">SHUTTER</th>
+                                <th class="th-hw">HINGES</th><th class="th-hw">CHANNEL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wb_wardrobe"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" style="font-weight:700;text-align:right">TOTAL</td>
+                                <td class="wt-tot">0</td><td class="wt-tot">0</td><td class="wt-tot">0</td><td class="wt-tot">0</td>
+                                <td class="wt-tot">0</td><td class="wt-tot">0</td><td class="wt-tot">0</td><td class="wt-tot">0</td>
+                                <td></td><td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STONE STATUS -->
+        </div>
+    </div>
+
+    <!-- CHALLAN SUMMARY -->
+    <div class="pws-tab-panel" id="tab-challanSummary">
+        <div class="pws-card">
+            <div class="pws-card-header"><span><i class="bi bi-receipt me-2"></i>Challan Summary</span></div>
+            <div class="pws-card-body">
+                @foreach (var cs in new[] { ("Studio Kitchen","chalStudio"), ("1.5 BHK Kitchen","chal15"), ("2 BHK Kitchen","chal2") })
+                {
+                    <div class="mb-4">
+                        <div class="challan-title"><i class="bi bi-truck me-2"></i>@cs.Item1</div>
+                        <div class="table-scroll">
+                            <table class="pws-table" id="ct_@cs.Item2" style="min-width:1080px">
+                                <thead>
+                                    <tr>
+                                        <th>Challan No.</th><th>Date</th><th>Eway Bill No.</th><th>Veh. No.</th>
+                                        <th style="min-width:170px">Material Description</th><th>Unit</th><th>Qty</th><th>Rate</th><th>Amount</th>
+                                        <th>Lower Cab.</th><th>Upper Cab.</th><th>Shutter &amp; Acc.</th><th>Appliances</th><th>Stone</th><th>Handover</th><th>RA Bill</th><th>X</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cb_@cs.Item2"></tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="6" style="font-weight:700;text-align:right">Total</td>
+                                        <td id="cq_@cs.Item2">0</td><td></td><td id="ca_@cs.Item2">0</td>
+                                        <td id="cl_@cs.Item2">0</td><td id="cu_@cs.Item2">0</td><td id="cs2_@cs.Item2">0</td>
+                                        <td id="cap_@cs.Item2">0</td><td id="cst_@cs.Item2">0</td><td id="ch_@cs.Item2">0</td>
+                                        <td></td><td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <button class="btn-add mt-2" onclick="addChallanRow('cb_@cs.Item2','@cs.Item2')"><i class="bi bi-plus-lg"></i> Add Row</button>
+                    </div>
+                }
+                <div class="pws-toolbar">
+                    <button class="btn-save-data" onclick="showToast('Challan Summary')"><i class="bi bi-save"></i> Save All Challan Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STONE MB T-A -->
+    </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// WORK ORDER AUTO-DETECT
+// ══════════════════════════════════════════════════════════
+let allWorkOrders = [];
+let selectedWO    = null;
+
+// ── LOAD WOs with abstracts into select dropdown ─────────────────────────
+async function loadAllWOs() {
+    try {
+        const res = await fetch('/PropertyWorkStatus/GetWorkOrders');
+        allWorkOrders = await res.json();
+        const sel = document.getElementById('woSelectEl');
+        if (!sel) return;
+        sel.innerHTML = '<option value="">— Select a Work Order —</option>'
+            + allWorkOrders.map(w =>
+                `<option value="${w.id}">${w.workOrderNo} — ${w.client||''}${w.project?' | '+w.project:''}</option>`
+            ).join('');
+    } catch(e) { console.error('Failed to load WOs', e); }
+}
+
+async function selectWOById(id) {
+    if (!id) return;
+    const wo = allWorkOrders.find(w => w.id === parseInt(id));
+    if (!wo) return;
+    await selectWO(wo.id);
+}
+
+async function selectWO(id) {
+    const wo = allWorkOrders.find(w => w.id === id);
+    if (!wo) return;
+    selectedWO = wo;
+    setVal('infoWoNo',       wo.workOrderNo || '—');
+    setVal('infoClient',     wo.client      || '—');
+    setVal('infoProject',    wo.project     || '—');
+    setVal('infoContractor', wo.contractor  || '—');
+    setVal('infoScope',      wo.scopeOfWork || '—');
+    setVal('infoBill',       wo.billNo      || '—');
+    setVal('infoStatus',     wo.status      || '—');
+    document.getElementById('woInfoStrip').classList.add('visible');
+    const sub = document.getElementById('hdrSubtitle');
+    if (sub) sub.textContent = (wo.client||'') + (wo.project ? ' · ' + wo.project : '');
+
+    // ── Load property types & activity types from ABSTRACT rows ──────
+    try {
+        const res  = await fetch('/PropertyWorkStatus/GetAbstractInfo?workOrderId=' + id);
+        const info = await res.json();
+
+        // Property types from abstract group rows (in order they appear)
+        const abstractPropTypes = info.propertyTypes || [];
+
+        // Prefer server-split lists; fall back to client-side ward/non-ward split
+        const kitchenPropTypes  = (info.kitchenPropertyTypes  && info.kitchenPropertyTypes.length)
+            ? info.kitchenPropertyTypes
+            : abstractPropTypes.filter(t => !/ward/i.test(t));
+        const wardrobePropTypes = (info.wardrobePropertyTypes && info.wardrobePropertyTypes.length)
+            ? info.wardrobePropertyTypes
+            : abstractPropTypes.filter(t =>  /ward/i.test(t));
+
+        // Activity tabs: show only if abstract exists for that activity
+        const kitchenTab  = document.getElementById('tab-btn-kitchen');
+        const wardrobeTab = document.getElementById('tab-btn-wardrobe');
+
+        if (kitchenTab)  kitchenTab.style.display  = info.hasKitchen  ? '' : 'none';
+        if (wardrobeTab) wardrobeTab.style.display  = info.hasWardrobe ? '' : 'none';
+
+        // Sync the activity dropdown options visibility
+        var dd = document.getElementById('activityDropdown');
+        var optK = document.getElementById('opt-kitchen');
+        var optW = document.getElementById('opt-wardrobe');
+        if (optK) optK.disabled = !info.hasKitchen;
+        if (optW) optW.disabled = !info.hasWardrobe;
+
+        // Auto-select the correct default activity in dropdown
+        if (dd) {
+            if (info.hasKitchen)        { dd.value = 'kitchen';  onActivityDropdownChange('kitchen'); }
+            else if (info.hasWardrobe)  { dd.value = 'wardrobe'; onActivityDropdownChange('wardrobe'); }
+        }
+
+        // Set property types for each activity — correctly split by Ward/non-Ward
+        kTypes = info.hasKitchen  && kitchenPropTypes.length  ? kitchenPropTypes  : (info.hasKitchen  ? [...defaultTypes]  : []);
+        wTypes = info.hasWardrobe && wardrobePropTypes.length ? wardrobePropTypes : (info.hasWardrobe ? [...wDefaultTypes] : []);
+
+    } catch(e) {
+        // fallback: show both tabs with defaults
+        kTypes = [...defaultTypes];
+        wTypes = [...wDefaultTypes];
+        console.error('GetAbstractInfo failed', e);
+    }
+
+    // Reset active selections to first available type
+    kActive = kTypes[0] || defaultTypes[0];
+    wActive = wTypes[0] || wDefaultTypes[0];
+    // ────────────────────────────────────────────────────────────────────
+
+    showContextBanner('k', wo);
+    showContextBanner('w', wo);
+    renderPropBar('kitchen');
+    renderPropBar('wardrobe');
+    loadActivityFromAPI('kitchen', kActive);
+    loadActivityFromAPI('wardrobe', wActive);
+    showToast('Work Order ' + (wo.workOrderNo||'') + ' loaded — ' + (wo.client||''));
+}
+
+function showContextBanner(prefix, wo) {
+    const banner = document.getElementById(prefix + 'ContextBanner');
+    if (!banner) return;
+    setText(prefix + 'CtxWoNo',    wo.workOrderNo || '—');
+    setText(prefix + 'CtxClient',  wo.client      || '—');
+    setText(prefix + 'CtxProject', wo.project     || '—');
+    banner.classList.add('visible');
+}
+
+// Auto-load on page ready
+document.addEventListener('DOMContentLoaded', async () => {
+    // Check if work types exist in master
+    try {
+        const wtRes = await fetch('/Master/GetWorkTypes');
+        const wtList = await wtRes.json();
+        if (!wtList || wtList.length === 0) {
+            document.querySelector('.pws-tab-nav').style.display = 'none';
+            document.querySelectorAll('.pws-tab-panel').forEach(p => p.style.display = 'none');
+            const body = document.querySelector('.pws-body') || document.querySelector('.pws-page') || document.body.querySelector('main') || document.body;
+            const warn = document.createElement('div');
+            warn.style.cssText = 'margin:32px auto;max-width:520px;background:#fff8e1;border:2px solid #f9a825;border-radius:12px;padding:28px 32px;text-align:center;font-family:inherit;';
+            warn.innerHTML = '<div style="font-size:2rem;margin-bottom:10px">⚠️</div>'
+                + '<div style="font-size:17px;font-weight:700;color:#795548;margin-bottom:8px">No Work Types in Master</div>'
+                + '<div style="font-size:13.5px;color:#5d4037;margin-bottom:18px">Please add at least one Work Type in <strong>Master → Work Type</strong> before using Property Work Status.</div>'
+                + '<a href="/Master/WorkType" style="display:inline-block;background:#f9a825;color:#fff;font-weight:700;padding:10px 24px;border-radius:8px;text-decoration:none;font-size:13px">Go to Master → Work Type</a>';
+            const tabNav = document.querySelector('.pws-tab-nav');
+            tabNav.parentNode.insertBefore(warn, tabNav);
+            return;
+        }
+    } catch(e) {}
+
+    await loadAllWOs();
+    // Auto-select WO if woId passed in URL
+    const params = new URLSearchParams(window.location.search);
+    const woId = parseInt(params.get('woId') || '0');
+    if (woId > 0) {
+        const sel = document.getElementById('woSelectEl');
+        if (sel) sel.value = woId;
+        await selectWO(woId);
+    }
+});
+
+// ══════════════════════════════════════════════════════════
+// PROPERTY TYPE & TABLE LOGIC (unchanged + Studio preserved)
+// ══════════════════════════════════════════════════════════
+const defaultTypes  = ['Studio', '1.5 BHK', '2 BHK'];
+const wDefaultTypes = ['Studio Ward', '1.5 Ward', '2 Ward'];
+let kTypes  = [...defaultTypes];
+let wTypes  = [...wDefaultTypes];
+let kStore  = {};
+let wStore  = {};
+let kActive = 'Studio';
+let wActive = 'Studio Ward';
+let kLocked = false;   // tracks whether kitchen is in locked (view) mode
+let wLocked = false;   // tracks whether wardrobe is in locked (view) mode
+
+// Called when Activity dropdown changes
+function onActivityDropdownChange(val) {
+    if (val === 'kitchen' || val === 'wardrobe') {
+        // Show the activity panel, hide challan
+        document.querySelectorAll('.pws-tab-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('tab-' + val).classList.add('active');
+        document.getElementById('tab-btn-challan').classList.remove('active');
+        updateKPIs();
+
+        // Update panel title
+        var title = document.getElementById('kPanelTitle');
+        if (val === 'kitchen' && title) title.innerHTML = '<i class="bi bi-grid-fill me-2"></i>Activity (Kitchen) — Tracking';
+
+        // If switching to wardrobe, show wardrobe panel title
+        var wTitle = document.getElementById('wPanelTitle');
+        if (val === 'wardrobe' && wTitle) wTitle.innerHTML = '<i class="bi bi-box-seam me-2"></i>Activity (Wardrobe) — Tracking';
+    }
+}
+
+function switchTab(key, btn) {
+    document.querySelectorAll('.pws-tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.pws-tab-btn').forEach(b => b.classList.remove('active'));
+    const p = document.getElementById('tab-' + key);
+    if (p) p.classList.add('active');
+    if (btn) btn.classList.add('active');
+
+    // Sync dropdown if switching to activity panels
+    var dd = document.getElementById('activityDropdown');
+    if (dd && (key === 'kitchen' || key === 'wardrobe')) dd.value = key;
+
+    updateKPIs();
+}
+
+function renderPropBar(act) {
+    const types  = act === 'kitchen' ? kTypes : wTypes;
+    const active = act === 'kitchen' ? kActive : wActive;
+    const bar    = document.getElementById(act === 'kitchen' ? 'kPropBar' : 'wPropBar');
+    if (!bar) return;
+    bar.querySelectorAll('.prop-btn').forEach(b => b.remove());
+    const addBtn = bar.querySelector('.btn-add-prop');
+    types.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'prop-btn' + (t === active ? ' active' : '');
+        btn.textContent = t;
+        btn.onclick = () => switchPropType(act, t);
+        bar.insertBefore(btn, addBtn);
+    });
+}
+
+function switchPropType(act, typeName) {
+    saveToStore(act);
+    if (act === 'kitchen') kActive = typeName;
+    else                   wActive = typeName;
+    renderPropBar(act);
+    loadActivityFromAPI(act, typeName);     // ← load from DB, re-applies lock state inside
+    const badge = document.getElementById(act === 'kitchen' ? 'kBadge' : 'wBadge');
+    if (badge) badge.textContent = typeName;
+    updateKPIs();
+}
+
+function addPropType(act) {
+    // Open a small modal with autocomplete from master
+    var modal = document.getElementById('pt-add-modal');
+    var inp   = document.getElementById('pt-add-inp');
+    modal.dataset.act = act;
+    inp.value = '';
+    modal.style.display = 'flex';
+    setTimeout(function(){ inp.focus(); }, 80);
+}
+
+function confirmAddPropType() {
+    var modal = document.getElementById('pt-add-modal');
+    var inp   = document.getElementById('pt-add-inp');
+    var act   = modal.dataset.act;
+    var t     = (inp.value || '').trim();
+    if (!t) return;
+    var types = act === 'kitchen' ? kTypes : wTypes;
+    if (types.includes(t)) { alert('Property type "' + t + '" already exists!'); return; }
+    types.push(t);
+    renderPropBar(act);
+    switchPropType(act, t);
+    modal.style.display = 'none';
+}
+
+document.addEventListener('keydown', function(e){
+    var modal = document.getElementById('pt-add-modal');
+    if (modal && modal.style.display === 'flex') {
+        if (e.key === 'Enter')  confirmAddPropType();
+        if (e.key === 'Escape') modal.style.display = 'none';
+    }
+});
+
+function saveToStore(act) {
+    const active = act === 'kitchen' ? kActive : wActive;
+    const store  = act === 'kitchen' ? kStore  : wStore;
+    const tbody  = document.getElementById(act === 'kitchen' ? 'kb_kitchen' : 'wb_wardrobe');
+    if (!tbody) return;
+    const rows = [];
+    tbody.querySelectorAll('tr').forEach(r => {
+        const inputs = r.querySelectorAll('input');
+        if (act === 'kitchen') {
+            rows.push({ floor: inputs[0]?.value||'', apt: inputs[1]?.value||'',
+                v: Array.from(r.querySelectorAll('.kn')).map(i => i.value||'') });
+        } else {
+            rows.push({ floor: inputs[0]?.value||'', apt: inputs[1]?.value||'',
+                v: Array.from(r.querySelectorAll('.wn')).map(i => i.value||''),
+                remark: r.querySelector('.w-remark')?.value||'' });
+        }
+    });
+    store[active] = rows;
+}
+
+function loadFromStore(act) {
+    const active = act === 'kitchen' ? kActive : wActive;
+    const store  = act === 'kitchen' ? kStore  : wStore;
+    const tbody  = document.getElementById(act === 'kitchen' ? 'kb_kitchen' : 'wb_wardrobe');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    const storeRows = store[active] || [];
+    if (storeRows.length === 0) {
+        // Default 1 empty row so user knows where to fill data
+        if (act === 'kitchen') buildKRow(tbody, active, null);
+        else                   buildWRow(tbody, active, null);
+    } else {
+        storeRows.forEach(row => {
+            if (act === 'kitchen') buildKRow(tbody, active, row);
+            else                   buildWRow(tbody, active, row);
+        });
+    }
+    renum(tbody);
+    if (act === 'kitchen') calcKTot(); else calcWTot();
+}
+
+function buildKRow(tbody, label, data) {
+    const tr = document.createElement('tr');
+    const vals = data?.v || Array(11).fill('');
+    tr.innerHTML = '<td>' + (tbody.rows.length+1) + '</td>'
+        + '<td><input type="text" class="inp-left" placeholder="1st" value="' + esc(data?.floor||'') + '"></td>'
+        + '<td><input type="text" class="inp-left" placeholder="103" value="' + esc(data?.apt||'') + '"></td>'
+        + '<td>' + label + '</td>'
+        + vals.map(v => '<td><input type="number" class="kn" min="0" value="' + v + '" oninput="calcKTot()"></td>').join('')
+        + '<td><button class="btn-del" onclick="removeRow(this,\'kitchen\')">X</button></td>';
+    tbody.appendChild(tr);
+}
+
+function buildWRow(tbody, label, data) {
+    const tr = document.createElement('tr');
+    const vals = data?.v || Array(8).fill('');
+    tr.innerHTML = '<td>' + (tbody.rows.length+1) + '</td>'
+        + '<td><input type="text" class="inp-left" placeholder="1st" value="' + esc(data?.floor||'') + '"></td>'
+        + '<td><input type="text" class="inp-left" placeholder="103" value="' + esc(data?.apt||'') + '"></td>'
+        + '<td>' + label + '</td>'
+        + vals.map(v => '<td><input type="number" class="wn" min="0" value="' + v + '" oninput="calcWTot()"></td>').join('')
+        + '<td><input type="text" class="inp-left w-remark" placeholder="Remark" value="' + esc(data?.remark||'') + '"></td>'
+        + '<td><button class="btn-del" onclick="removeRow(this,\'wardrobe\')">X</button></td>';
+    tbody.appendChild(tr);
+}
+
+function addKRow() {
+    const tbody = document.getElementById('kb_kitchen');
+    if (!tbody) return;
+    buildKRow(tbody, kActive, null);
+    renum(tbody); calcKTot(); updateKPIs();
+}
+function addWRow() {
+    const tbody = document.getElementById('wb_wardrobe');
+    if (!tbody) return;
+    buildWRow(tbody, wActive, null);
+    renum(tbody); calcWTot(); updateKPIs();
+}
+function removeRow(btn, act) {
+    btn.closest('tr').remove();
+    renum(document.getElementById(act === 'kitchen' ? 'kb_kitchen' : 'wb_wardrobe'));
+    if (act === 'kitchen') calcKTot(); else calcWTot();
+    updateKPIs();
+}
+function calcKTot() {
+    const tbody = document.getElementById('kb_kitchen');
+    const tots  = document.querySelectorAll('#kt_kitchen .kt-tot');
+    const sums  = Array(tots.length).fill(0);
+    tbody?.querySelectorAll('tr').forEach(r => {
+        r.querySelectorAll('.kn').forEach((inp, i) => { sums[i] += parseFloat(inp.value)||0; });
+    });
+    tots.forEach((td, i) => td.textContent = sums[i]||0);
+    updateKPIs();
+}
+function calcWTot() {
+    const tbody = document.getElementById('wb_wardrobe');
+    const tots  = document.querySelectorAll('#wt_wardrobe .wt-tot');
+    const sums  = Array(tots.length).fill(0);
+    tbody?.querySelectorAll('tr').forEach(r => {
+        r.querySelectorAll('.wn').forEach((inp, i) => { sums[i] += parseFloat(inp.value)||0; });
+    });
+    tots.forEach((td, i) => td.textContent = sums[i]||0);
+    updateKPIs();
+}
+// ── SAVE to DB API ────────────────────────────────────────────────────────
+async function saveActivity(act) {
+    saveToStore(act);
+    const active  = act === 'kitchen' ? kActive : wActive;
+    const store   = act === 'kitchen' ? kStore  : wStore;
+    const rows    = store[active] || [];
+    const woId    = selectedWO ? selectedWO.id : null;
+
+    const payload = {
+        activityType:      act,
+        propertyTypeLabel: active,
+        workOrderId:       woId,
+        rows: rows.map((row, idx) => {
+            const v = row.v || Array(11).fill(0);
+            if (act === 'kitchen') {
+                return {
+                    sNo: idx+1, floor: row.floor||'', apartment: row.apt||'',
+                    bhk: active, activityType: act, propertyTypeLabel: active,
+                    workOrderId: woId, remark: '',
+                    lowerCarcase: +v[0]||0, lowerShutter: +v[1]||0,
+                    upperCarcase: +v[2]||0, upperShutter: +v[3]||0,
+                    hinges: +v[4]||0, channel: +v[5]||0,
+                    stone:  +v[6]||0, apoxy:   +v[7]||0,
+                    poll:   +v[8]||0, skirting:+v[9]||0, profile:+v[10]||0
+                };
+            } else {
+                return {
+                    sNo: idx+1, floor: row.floor||'', apartment: row.apt||'',
+                    bhk: active, activityType: act, propertyTypeLabel: active,
+                    workOrderId: woId, remark: row.remark||'',
+                    lowerCarcase: +v[0]||0, lowerShutter: +v[1]||0,
+                    upperCarcase: +v[2]||0, upperShutter: +v[3]||0,
+                    hinges: +v[4]||0, channel: +v[5]||0,
+                    stone:  +v[6]||0, apoxy:   +v[7]||0,
+                    poll: 0, skirting: 0, profile: 0
+                };
+            }
+        })
+    };
+
+    try {
+        const res = await fetch('/PropertyWorkStatus/SaveActivity', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.success) {
+            showToast('✅ Saved — Activity (' + (act==='kitchen'?'Kitchen':'Wardrobe') + ') · ' + active);
+            lockActivity(act);
+        } else {
+            showToast('⚠ Save failed', true);
+        }
+    } catch(e) {
+        showToast('⚠ Network error: ' + e.message, true);
+    }
+}
+
+// ── LOAD from DB API ──────────────────────────────────────────────────────
+async function loadActivityFromAPI(act, typeName) {
+    const woId = selectedWO ? selectedWO.id : null;
+    const url  = `/PropertyWorkStatus/GetActivity?activityType=${encodeURIComponent(act)}&propertyTypeLabel=${encodeURIComponent(typeName)}&workOrderId=${woId||''}`;
+
+    try {
+        const res  = await fetch(url);
+        const data = await res.json();
+
+        if (data && data.length > 0) {
+            // Convert DB rows back to kStore/wStore format
+            const store = act === 'kitchen' ? kStore : wStore;
+            store[typeName] = data.map(r => {
+                if (act === 'kitchen') {
+                    return {
+                        floor: r.floor||'', apt: r.apartment||'',
+                        v: [r.lowerCarcase, r.lowerShutter, r.upperCarcase, r.upperShutter,
+                            r.hinges, r.channel, r.stone, r.apoxy, r.poll, r.skirting, r.profile]
+                            .map(String)
+                    };
+                } else {
+                    return {
+                        floor: r.floor||'', apt: r.apartment||'',
+                        remark: r.remark||'',
+                        v: [r.lowerCarcase, r.lowerShutter, r.upperCarcase, r.upperShutter,
+                            r.hinges, r.channel, r.stone, r.apoxy].map(String)
+                    };
+                }
+            });
+        }
+        const hadData = data && data.length > 0;
+        loadFromStore(act);
+        if (hadData) lockActivity(act);
+        else if (act === 'kitchen' ? kLocked : wLocked) unlockActivity(act); // new prop type — start editable
+    } catch(e) {
+        loadFromStore(act);  // fallback to in-memory if API fails
+    }
+}
+
+// ── LOCK / UNLOCK ACTIVITY (after save → read-only) ──────────────────────
+function lockActivity(act) {
+    if (act === 'kitchen') kLocked = true; else wLocked = true;
+    const tbodyId = act === 'kitchen' ? 'kb_kitchen' : 'wb_wardrobe';
+    const tbody = document.getElementById(tbodyId);
+    if (tbody) {
+        tbody.querySelectorAll('input').forEach(inp => {
+            inp.setAttribute('readonly', true);
+            inp.style.background = '#f5f2ee';
+            inp.style.cursor = 'not-allowed';
+            inp.style.color = '#555';
+        });
+        tbody.querySelectorAll('.btn-del').forEach(b => b.style.display = 'none');
+    }
+    const prefix = act === 'kitchen' ? 'k' : 'w';
+    const saveBtn = document.getElementById(prefix + 'SaveBtn');
+    const addBtn  = document.getElementById(prefix + 'AddRowBtn');
+    const editBtn = document.getElementById(prefix + 'EditBtn');
+    if (saveBtn) saveBtn.style.display = 'none';
+    if (addBtn)  addBtn.style.display  = 'none';
+    if (editBtn) editBtn.style.display = 'inline-flex';
+}
+
+function unlockActivity(act) {
+    if (act === 'kitchen') kLocked = false; else wLocked = false;
+    const tbodyId = act === 'kitchen' ? 'kb_kitchen' : 'wb_wardrobe';
+    const tbody = document.getElementById(tbodyId);
+    if (tbody) {
+        tbody.querySelectorAll('input').forEach(inp => {
+            inp.removeAttribute('readonly');
+            inp.style.background = '';
+            inp.style.cursor = '';
+            inp.style.color = '';
+        });
+        tbody.querySelectorAll('.btn-del').forEach(b => b.style.display = '');
+    }
+    const prefix = act === 'kitchen' ? 'k' : 'w';
+    const saveBtn = document.getElementById(prefix + 'SaveBtn');
+    const addBtn  = document.getElementById(prefix + 'AddRowBtn');
+    const editBtn = document.getElementById(prefix + 'EditBtn');
+    if (saveBtn) saveBtn.style.display = 'inline-flex';
+    if (addBtn)  addBtn.style.display  = 'inline-flex';
+    if (editBtn) editBtn.style.display = 'none';
+}
+
+function updateKPIs() {
+    let kT=0, wT=0;
+    kTypes.forEach(t => { kT += (kStore[t]||[]).length; });
+    wTypes.forEach(t => { wT += (wStore[t]||[]).length; });
+    setText('kpiKitchen', kT); setText('kpiWardrobe', wT);
+    setText('kpiPropTypes', Math.max(kTypes.length, wTypes.length));
+    const rc = id => { const el=document.getElementById(id); return el?el.querySelectorAll('tr').length:0; };
+    setText('kpiChallans', rc('cb_chalStudio')+rc('cb_chal15')+rc('cb_chal2'));
+    setText('kpiStone', rc('stb_stStudio')+rc('stb_st15')+rc('stb_st2'));
+}
+function addStoneRow(bodyId, qTotId, pTotId) {
+    const tbody = document.getElementById(bodyId);
+    if (!tbody) return;
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td><input type="text" class="inp-left" placeholder="e.g. 103"></td>'
+        + '<td><input type="text" class="inp-left" placeholder="Stone type"></td>'
+        + '<td><input type="number" class="st-pct" min="0" max="100" placeholder="0" oninput="calcStoneTot(\'' + bodyId + '\',\'' + qTotId + '\',\'' + pTotId + '\')">%</td>'
+        + '<td><input type="number" class="st-qty" placeholder="0" oninput="calcStoneTot(\'' + bodyId + '\',\'' + qTotId + '\',\'' + pTotId + '\')"></td>'
+        + '<td><input type="text" class="inp-left" placeholder="Remarks"></td>'
+        + '<td><button class="btn-del" onclick="this.closest(\'tr\').remove();calcStoneTot(\'' + bodyId + '\',\'' + qTotId + '\',\'' + pTotId + '\')">X</button></td>';
+    tbody.appendChild(tr);
+    updateKPIs();
+}
+function calcStoneTot(bodyId, qTotId, pTotId) {
+    const tbody = document.getElementById(bodyId);
+    let qSum=0, pSum=0, cnt=0;
+    tbody?.querySelectorAll('tr').forEach(r => {
+        qSum += parseFloat(r.querySelector('.st-qty')?.value)||0;
+        pSum += parseFloat(r.querySelector('.st-pct')?.value)||0; cnt++;
+    });
+    setText(qTotId, qSum);
+    setText(pTotId, cnt ? Math.round(pSum/cnt)+'%' : '0%');
+}
+function addChallanRow(bodyId, prefix) {
+    const tbody = document.getElementById(bodyId);
+    if (!tbody) return;
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td><input type="text" class="inp-left" placeholder="DG/25-26/GF01"></td>'
+        + '<td><input type="date" style="border:1px solid #ddd;border-radius:3px;padding:2px"></td>'
+        + '<td><input type="text" class="inp-left" placeholder="Eway Bill No."></td>'
+        + '<td><input type="text" class="inp-left" placeholder="Veh. No."></td>'
+        + '<td><input type="text" class="inp-left" placeholder="Material Desc." style="min-width:155px"></td>'
+        + '<td><input type="text" class="inp-left" placeholder="Nos" style="width:38px"></td>'
+        + '<td><input type="number" class="ch-qty" min="0" placeholder="0" oninput="calcChalRow(this);calcChalTot(\'' + prefix + '\')"></td>'
+        + '<td><input type="number" class="ch-rate" min="0" placeholder="0" oninput="calcChalRow(this);calcChalTot(\'' + prefix + '\')"></td>'
+        + '<td class="ch-amt">0</td>'
+        + '<td><input type="number" class="ch-low" min="0" oninput="calcChalTot(\'' + prefix + '\')"></td>'
+        + '<td><input type="number" class="ch-upp" min="0" oninput="calcChalTot(\'' + prefix + '\')"></td>'
+        + '<td><input type="number" class="ch-sht" min="0" oninput="calcChalTot(\'' + prefix + '\')"></td>'
+        + '<td><input type="number" class="ch-app" min="0" oninput="calcChalTot(\'' + prefix + '\')"></td>'
+        + '<td><input type="number" class="ch-stn" min="0" oninput="calcChalTot(\'' + prefix + '\')"></td>'
+        + '<td><input type="number" class="ch-hov" min="0" oninput="calcChalTot(\'' + prefix + '\')"></td>'
+        + '<td><input type="text" class="inp-left" placeholder="RA-06" style="width:50px"></td>'
+        + '<td><button class="btn-del" onclick="this.closest(\'tr\').remove();calcChalTot(\'' + prefix + '\')">X</button></td>';
+    tbody.appendChild(tr);
+    updateKPIs();
+}
+function calcChalRow(inp) {
+    const r=inp.closest('tr');
+    const q=parseFloat(r.querySelector('.ch-qty')?.value)||0;
+    const rt=parseFloat(r.querySelector('.ch-rate')?.value)||0;
+    const a=r.querySelector('.ch-amt'); if(a) a.textContent=fmt(q*rt);
+}
+function calcChalTot(prefix) {
+    const tbody=document.getElementById('cb_'+prefix); if(!tbody) return;
+    let qty=0,amt=0,l=0,u=0,s=0,ap=0,st=0,h=0;
+    tbody.querySelectorAll('tr').forEach(r => {
+        qty+=parseFloat(r.querySelector('.ch-qty')?.value)||0;
+        amt+=parseFloat((r.querySelector('.ch-amt')?.textContent||'').replace(/,/g,''))||0;
+        l+=parseFloat(r.querySelector('.ch-low')?.value)||0;
+        u+=parseFloat(r.querySelector('.ch-upp')?.value)||0;
+        s+=parseFloat(r.querySelector('.ch-sht')?.value)||0;
+        ap+=parseFloat(r.querySelector('.ch-app')?.value)||0;
+        st+=parseFloat(r.querySelector('.ch-stn')?.value)||0;
+        h+=parseFloat(r.querySelector('.ch-hov')?.value)||0;
+    });
+    setText('cq_'+prefix,qty); setText('ca_'+prefix,fmt(amt));
+    setText('cl_'+prefix,l);   setText('cu_'+prefix,u);
+    setText('cs2_'+prefix,s);  setText('cap_'+prefix,ap);
+    setText('cst_'+prefix,st); setText('ch_'+prefix,h);
+    updateKPIs();
+}
+function fmt(n) { return parseFloat(n||0).toLocaleString('en-IN',{maximumFractionDigits:2}); }
+function setText(id,val) { const el=document.getElementById(id); if(el) el.textContent=val; }
+function setVal(id,val)  { const el=document.getElementById(id); if(el) el.value=val; }
+function renum(tbody) { let n=1; tbody?.querySelectorAll('tr').forEach(r => { if(r.cells[0]) r.cells[0].textContent=n++; }); }
+function esc(s) { return (s||'').replace(/"/g,'&quot;'); }
+function showToast(sec) {
+    const t=document.createElement('div');
+    t.style.cssText='position:fixed;bottom:28px;right:28px;background:#198754;color:#fff;padding:10px 20px;border-radius:8px;font-weight:600;z-index:9999;box-shadow:0 4px 15px rgba(0,0,0,.2)';
+    t.innerHTML='<i class="bi bi-check-circle me-2"></i>'+sec+' saved successfully!';
+    document.body.appendChild(t); setTimeout(()=>t.remove(),2500);
+}
+// ── AUTO-LOAD WO FROM URL PARAM ──────────────────────────────────────────────
+(async function autoLoadFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const woId   = parseInt(params.get('woId') || '0');
+    if (!woId) return;
+    // Make sure WO list is loaded first
+    if (!allWorkOrders.length) {
+        try {
+            const res = await fetch('/PropertyWorkStatus/GetWorkOrders');
+            allWorkOrders = await res.json();
+        } catch(e) { return; }
+    }
+    const wo = allWorkOrders.find(w => w.id === woId);
+    if (wo) await selectWO(wo.id);
+})();
+
+// Load master Property Types for autocomplete datalist
+(async function loadMasterPropertyTypes(){
+    try {
+        const res  = await fetch('/Master/GetPropertyTypes');
+        const list = await res.json();
+        const dl   = document.getElementById('dl-pt-master');
+        if (dl) dl.innerHTML = list.map(n => `<option value="${n.replace(/"/g,'&quot;')}">`).join('');
+    } catch(e) {}
+})();
+</script>
+
+<!-- Property Type Add Modal -->
+<div id="pt-add-modal" style="display:none;position:fixed;inset:0;background:rgba(10,20,30,.45);z-index:900;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;padding:28px 28px 20px;width:360px;box-shadow:0 8px 40px rgba(0,0,0,.18);">
+    <div style="font-size:16px;font-weight:800;color:#0f1e2e;margin-bottom:16px;">➕ Add Property Type</div>
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#888;margin-bottom:6px;">Type Name</div>
+    <input id="pt-add-inp" list="dl-pt-master" autocomplete="off"
+           placeholder="e.g. 3 BHK / 4 BHK / Penthouse"
+           style="width:100%;padding:10px 13px;border:1.5px solid #e0dbd4;border-radius:8px;font-size:14px;outline:none;font-family:inherit;">
+    <datalist id="dl-pt-master"></datalist>
+    <div style="display:flex;gap:10px;margin-top:18px;">
+      <button onclick="document.getElementById('pt-add-modal').style.display='none'"
+              style="flex:1;padding:10px;background:#fff;border:1.5px solid #e0dbd4;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;color:#4a4a4a;">Cancel</button>
+      <button onclick="confirmAddPropType()"
+              style="flex:2;padding:10px;background:#1a7a42;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">Add Type</button>
+    </div>
+  </div>
+</div>

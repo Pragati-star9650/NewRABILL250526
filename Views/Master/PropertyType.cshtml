@@ -1,0 +1,231 @@
+﻿@model List<RABillProject.Models.PropertyType>
+@{
+    ViewData["Title"] = "Property Type";
+}
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2ede8;--card:#fff;--ink:#1a1a1a;--ink-mid:#4a4a4a;--ink-soft:#888;--border:#e0dbd4;--accent:#c8922a;--accent-lt:#fdf3e3;--navy:#0f1e2e;--green:#1a7a42;--green-lt:#e6f5ec;--red:#c0392b;--red-lt:#fdecea;--radius:10px;--shadow:0 1px 6px rgba(0,0,0,.07),0 2px 16px rgba(0,0,0,.05);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body,input,button{font-family:'DM Sans',sans-serif;}
+.pg{background:var(--bg);min-height:calc(100vh - 54px);padding:28px 32px;}
+.pg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--ink-soft);font-size:13px;font-weight:600;text-decoration:none;padding:6px 12px;border:1.5px solid var(--border);border-radius:7px;background:#fff;transition:.15s;}
+.back-btn:hover{border-color:var(--accent);color:var(--accent);}
+.pg-title{font-size:24px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px;}
+.pg-sub{font-size:13px;color:var(--ink-soft);margin-top:3px;}
+.btn-add{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;}
+.btn-add:hover{background:#a87420;}
+/* LIST */
+.list-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.list-header{display:grid;grid-template-columns:1fr 120px;padding:10px 20px;background:var(--navy);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.6);}
+.list-row{display:grid;grid-template-columns:1fr 120px;padding:13px 20px;border-bottom:1px solid var(--border);align-items:center;transition:background .12s;}
+.list-row:last-child{border-bottom:none;}
+.list-row:hover{background:#faf8f5;}
+.row-name{font-size:13.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px;}
+.row-badge{width:28px;height:28px;border-radius:8px;background:var(--accent-lt);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+.row-actions{display:flex;gap:6px;justify-content:flex-end;}
+.btn-edit{padding:5px 12px;background:#e8f0fb;color:#1a5c9e;border:none;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;}
+.btn-edit:hover{background:#1a5c9e;color:#fff;}
+.btn-del{padding:5px 10px;background:var(--red-lt);color:var(--red);border:none;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;}
+.btn-del:hover{background:var(--red);color:#fff;}
+.empty{text-align:center;padding:48px;color:var(--ink-soft);font-size:13px;}
+/* SLIDE PANEL */
+.panel-bg{position:fixed;inset:0;background:rgba(10,20,30,.45);z-index:500;display:none;align-items:flex-start;justify-content:flex-end;}
+.panel-bg.open{display:flex;}
+.panel{background:#fff;width:400px;height:100vh;box-shadow:-8px 0 40px rgba(0,0,0,.15);display:flex;flex-direction:column;animation:slideIn .25s ease;}
+@@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.panel-head{background:var(--navy);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;}
+.panel-head-title{font-size:16px;font-weight:700;color:#fff;}
+.panel-close{background:rgba(255,255,255,.1);border:none;color:#fff;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.panel-close:hover{background:rgba(255,255,255,.2);}
+.panel-body{padding:24px;flex:1;overflow-y:auto;}
+.fl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);margin-bottom:6px;}
+.fi{padding:10px 13px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;color:var(--ink);background:#fff;width:100%;}
+.fi:focus{outline:none;border-color:var(--accent);}
+.panel-foot{padding:20px 24px;border-top:1px solid var(--border);display:flex;gap:10px;}
+.btn-save{flex:1;padding:11px;background:var(--green);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-save:hover{background:#155f35;}
+.btn-cancel{padding:11px 20px;background:#fff;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink-mid);}
+.btn-cancel:hover{border-color:var(--red);color:var(--red);}
+.alert-success{background:var(--green-lt);border:1px solid #b8e0c8;color:var(--green);padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:16px;}
+.alert-error{background:var(--red-lt);border:1px solid #f5c6c2;color:var(--red);padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:16px;}
+</style>
+
+<div class="pg">
+  <!-- HEAD -->
+  <div class="pg-head">
+    <div>
+      <a href="/Master" class="back-btn">‹ Master Data</a>
+      <div class="pg-title" style="margin-top:10px">🏢 Property Type</div>
+      <div class="pg-sub">Manage property categories like Studio, 1BHK, 2BHK</div>
+    </div>
+    <button class="btn-add" onclick="openPanel()">＋ Add Property Type</button>
+  </div>
+
+  <!-- ALERTS -->
+  @if (TempData["Success"] != null)
+  {
+    <div class="alert-success">✓ @TempData["Success"]</div>
+  }
+  @if (TempData["Error"] != null)
+  {
+    <div class="alert-error">⚠ @TempData["Error"]</div>
+  }
+
+  <!-- LIST -->
+  <div class="list-card">
+    <div class="list-header" style="grid-template-columns:50px 1fr 130px 110px">
+      <span>#</span>
+      <span>Property Type Name</span>
+      <span style="text-align:center">Activity</span>
+      <span style="text-align:right">Actions</span>
+    </div>
+    @if (Model != null && Model.Any())
+    {
+      int idx = 0;
+      foreach (var item in Model)
+      {
+        idx++;
+        <div class="list-row" style="grid-template-columns:50px 1fr 130px 110px">
+          <div style="color:var(--ink-soft);font-size:12px;font-weight:600">@idx</div>
+          <div class="row-name">
+            <span class="row-badge">@(item.Name.Length > 0 ? item.Name[0].ToString().ToUpper() : "?")</span>
+            @item.Name
+          </div>
+          <div style="text-align:center">
+            @if (item.ActivityType == "Wardrobe")
+            {
+              <span style="background:#e8f0fb;color:#1565c0;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700">🪟 Wardrobe</span>
+            }
+            else
+            {
+              <span style="background:#fff3e0;color:#e67c00;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700">🍳 Kitchen</span>
+            }
+          </div>
+          <div class="row-actions">
+            <button class="btn-edit" onclick="openEdit(@item.Id, '@item.Name', '@item.ActivityType')">✏ Edit</button>
+            <a href="/Master/DeletePropertyType/@item.Id"
+               onclick="return confirm('Delete @item.Name?')"
+               style="text-decoration:none">
+              <button class="btn-del">🗑</button>
+            </a>
+          </div>
+        </div>
+      }
+    }
+    else
+    {
+      <div class="empty">No property types added yet. Click <strong>+ Add Property Type</strong> to get started.</div>
+    }
+  </div>
+</div>
+
+<!-- SLIDE PANEL -->
+<div class="panel-bg" id="panel-bg" onclick="closePanel(event)">
+  <div class="panel" id="panel">
+    <div class="panel-head">
+      <span class="panel-head-title" id="panel-title">Add Property Type</span>
+      <button class="panel-close" onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-body">
+      <div class="fl" style="margin-bottom:6px">Activity Type</div>
+      <select class="fi" id="pt-activity" style="margin-bottom:18px">
+        <option value="Kitchen">🍳 Kitchen</option>
+        <option value="Wardrobe">🪟 Wardrobe</option>
+      </select>
+      <div class="fl">Property Type Name</div>
+      <input class="fi" id="pt-name" placeholder="e.g. Studio / 1BHK / 2 Ward" />
+      <div id="pt-hint" style="margin-top:8px;font-size:11.5px;color:var(--ink-soft)"></div>
+    </div>
+    <div class="panel-foot">
+      <button class="btn-cancel" onclick="closePanel()">Cancel</button>
+      <button class="btn-save" id="panel-save-btn" onclick="saveType()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var editingId = null;
+var kitchenNames = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    Model?.Where(x=>x.ActivityType=="Kitchen").Select(x=>x.Name.ToLower()).ToList() ?? new List<string>()));
+var wardrobeNames = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    Model?.Where(x=>x.ActivityType=="Wardrobe").Select(x=>x.Name.ToLower()).ToList() ?? new List<string>()));
+
+function openPanel(){
+    editingId = null;
+    document.getElementById('panel-title').textContent = 'Add Property Type';
+    document.getElementById('pt-name').value = '';
+    document.getElementById('pt-activity').value = 'Kitchen';
+    document.getElementById('pt-hint').textContent = '';
+    document.getElementById('panel-bg').classList.add('open');
+    setTimeout(function(){ document.getElementById('pt-name').focus(); }, 100);
+}
+function openEdit(id, name, activity){
+    editingId = id;
+    document.getElementById('panel-title').textContent = 'Edit Property Type';
+    document.getElementById('pt-name').value = name;
+    document.getElementById('pt-activity').value = activity || 'Kitchen';
+    document.getElementById('pt-hint').textContent = '';
+    document.getElementById('panel-bg').classList.add('open');
+    setTimeout(function(){ document.getElementById('pt-name').focus(); }, 100);
+}
+function closePanel(e){
+    if(e && e.target !== document.getElementById('panel-bg')) return;
+    document.getElementById('panel-bg').classList.remove('open');
+}
+
+// Real-time validation hint
+document.getElementById('pt-name').addEventListener('input', function(){
+    var name = this.value.trim().toLowerCase();
+    var act  = document.getElementById('pt-activity').value;
+    var hint = document.getElementById('pt-hint');
+    if(!name){ hint.textContent=''; return; }
+    var isWardName = /ward/.test(name);
+    if(act==='Kitchen' && isWardName){
+        hint.innerHTML='⚠ Name contains "ward" but Activity is <b>Kitchen</b>. Consider switching to Wardrobe.';
+        hint.style.color='#c0392b';
+    } else if(act==='Wardrobe' && !isWardName){
+        hint.innerHTML='ℹ Wardrobe property types usually contain "Ward" (e.g. StudioWard, 1.5 Ward).';
+        hint.style.color='#1565c0';
+    } else {
+        hint.textContent=''; 
+    }
+});
+document.getElementById('pt-activity').addEventListener('change', function(){
+    document.getElementById('pt-hint').textContent='';
+});
+
+document.getElementById('pt-name').addEventListener('keydown', function(e){ if(e.key==='Enter') saveType(); if(e.key==='Escape') closePanel(); });
+
+function saveType(){
+    var name     = document.getElementById('pt-name').value.trim();
+    var activity = document.getElementById('pt-activity').value;
+    if(!name){ alert('Please enter a Property Type name.'); return; }
+
+    // Enforce: ward names must not go in Kitchen, non-ward names must not go in Wardrobe
+    var isWardName = /ward/i.test(name);
+    if(activity==='Kitchen' && isWardName){
+        if(!confirm('The name "'+name+'" contains "ward" but Activity is Kitchen.\nThis may cause wrong property types to appear in worksheets.\n\nSave anyway?')) return;
+    }
+    if(activity==='Wardrobe' && !isWardName){
+        if(!confirm('The name "'+name+'" doesn\'t contain "ward" but Activity is Wardrobe.\nConsider renaming (e.g. "'+name+' Ward").\n\nSave anyway?')) return;
+    }
+
+    if(editingId){
+        window.location.href = '/Master/EditPropertyType/' + editingId + '?name=' + encodeURIComponent(name) + '&activityType=' + encodeURIComponent(activity);
+    } else {
+        var form = document.createElement('form');
+        form.method = 'POST'; form.action = '/Master/PropertyType';
+        [['Name',name],['ActivityType',activity]].forEach(function(p){
+            var inp = document.createElement('input');
+            inp.type='hidden'; inp.name=p[0]; inp.value=p[1];
+            form.appendChild(inp);
+        });
+        var tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
+        if(tokenEl){ var tok=document.createElement('input'); tok.type='hidden'; tok.name='__RequestVerificationToken'; tok.value=tokenEl.value; form.appendChild(tok); }
+        document.body.appendChild(form); form.submit();
+    }
+}
+// Auto hide alerts
+setTimeout(function(){ var a=document.querySelector('.alert-success,.alert-error'); if(a){a.style.transition='opacity .5s';a.style.opacity='0';setTimeout(function(){a.remove();},500);} }, 3000);
+</script>

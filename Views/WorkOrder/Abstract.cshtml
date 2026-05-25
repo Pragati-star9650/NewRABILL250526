@@ -1,0 +1,2287 @@
+@{
+    ViewData["Title"] = "Abstract";
+    ViewData["Breadcrumb"] = new List<(string name, string url)>
+    {
+        ("Home", "/"),
+        ("RA Bill", "/WorkOrder/Hub"),
+        ("Abstract List", "/WorkOrder/AbstractList"),
+        ("Abstract", "")
+    };
+}
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg: #f2ede8;
+        --card: #fff;
+        --ink: #1a1a1a;
+        --ink-mid: #4a4a4a;
+        --ink-soft: #888;
+        --border: #e0dbd4;
+        --accent: #c8922a;
+        --accent-dk: #a87420;
+        --accent-lt: #fdf3e3;
+        --navy: #0f1e2e;
+        --navy2: #1a2f45;
+        --green: #1a7a42;
+        --green-lt: #e6f5ec;
+        --red: #c0392b;
+        --red-lt: #fdecea;
+        --blue: #1a5c9e;
+        --blue-lt: #e8f0fb;
+        --radius: 10px;
+        --shadow: 0 1px 6px rgba(0,0,0,.07),0 2px 16px rgba(0,0,0,.05);
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body, input, select, button {
+        font-family: 'DM Sans',sans-serif;
+    }
+
+    .ab-page {
+        font-size: 13px;
+        color: var(--ink);
+        background: var(--bg);
+        min-height: calc(100vh - 54px);
+    }
+
+    .ab-hdr {
+        background: var(--navy);
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .ab-hdr-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .ab-hdr-meta {
+        display: flex;
+        gap: 20px;
+        margin-left: auto;
+    }
+
+    .hm {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .hm-lbl {
+        font-size: 9.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: rgba(255,255,255,.4);
+    }
+
+    .hm-val {
+        font-size: 12.5px;
+        color: rgba(255,255,255,.85);
+        font-weight: 600;
+    }
+
+        .hm-val.open {
+            color: #4ade80;
+        }
+
+    .ab-body {
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 10px 10px;
+        overflow-x: hidden;
+    }
+
+    .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 16px;
+    }
+
+    .card-head {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .card-head-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+        color: var(--ink-soft);
+    }
+
+    .card-body {
+        padding: 14px 16px;
+    }
+
+    .fg {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 12px;
+    }
+
+    @@media(max-width:820px) {
+        .fg {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .f-full {
+        grid-column: 1/-1;
+    }
+
+    .fl {
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: var(--ink-soft);
+        margin-bottom: 4px;
+    }
+
+    .fi {
+        padding: 8px 11px;
+        border: 1.5px solid var(--border);
+        border-radius: 7px;
+        font-size: 13px;
+        color: var(--ink);
+        background: #fff;
+        width: 100%;
+    }
+
+        .fi:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .fi[readonly] {
+            background: #f5f2ee;
+            color: var(--ink-mid);
+        }
+
+    .ac-wrap {
+        position: relative;
+    }
+
+    .ac-drop {
+        position: absolute;
+        top: calc(100%+4px);
+        left: 0;
+        right: 0;
+        background: #fff;
+        border: 1.5px solid var(--accent);
+        border-radius: 8px;
+        box-shadow: 0 8px 28px rgba(0,0,0,.14);
+        z-index: 300;
+        max-height: 220px;
+        overflow-y: auto;
+        display: none;
+    }
+
+        .ac-drop.open {
+            display: block;
+        }
+
+    .ac-item {
+        padding: 9px 13px;
+        cursor: pointer;
+        border-bottom: 1px solid var(--border);
+        font-size: 12.5px;
+        transition: background .1s;
+    }
+
+        .ac-item:last-child {
+            border-bottom: none;
+        }
+
+        .ac-item:hover, .ac-item.active {
+            background: var(--accent-lt);
+        }
+
+    .ac-item-top {
+        font-weight: 700;
+        color: var(--navy);
+    }
+
+    .ac-item-sub {
+        font-size: 11px;
+        color: var(--ink-soft);
+        margin-top: 1px;
+    }
+
+    .wo-bar {
+        background: var(--green-lt);
+        border: 1px solid #b8e0c8;
+        border-radius: 8px;
+        padding: 8px 14px;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        font-size: 12.5px;
+        color: var(--green);
+        font-weight: 600;
+        margin-bottom: 14px;
+    }
+
+        .wo-bar.show {
+            display: flex;
+        }
+
+    .prop-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .prop-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: .15s;
+        user-select: none;
+        background: #f5f2ee;
+    }
+
+        .prop-chip.act {
+            border-color: var(--accent);
+            background: var(--accent-lt);
+        }
+
+    .chip-ico {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 900;
+        color: #fff;
+    }
+
+    .chip-s .chip-ico {
+        background: #ff6b2b;
+    }
+
+    .chip-b .chip-ico {
+        background: #1565c0;
+    }
+
+    .chip-g .chip-ico {
+        background: #1a8a4a;
+    }
+
+    .chip-x .chip-ico {
+        background: #7b1fa2;
+    }
+
+    .btn-add-type {
+        padding: 5px 12px;
+        border: 2px dashed var(--accent);
+        border-radius: 20px;
+        background: transparent;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .15s;
+    }
+
+        .btn-add-type:hover {
+            background: var(--accent-lt);
+        }
+    /* TOOLBAR */
+    .toolbar {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 12px;
+    }
+
+    .tl {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        white-space: nowrap;
+    }
+
+    .tbtn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 13px;
+        border: none;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .15s;
+        white-space: nowrap;
+    }
+
+        .tbtn:hover {
+            opacity: .85;
+        }
+    /* FILTER BAR */
+    .fbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 7px 13px;
+        background: #f8f5f1;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+
+    .fbar-lbl {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .fbtn {
+        padding: 3px 13px;
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        background: #fff;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        color: var(--ink-mid);
+        transition: .12s;
+    }
+
+        .fbtn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .fbtn.act {
+            background: var(--navy);
+            color: #fff;
+            border-color: var(--navy);
+        }
+    /* TABLE */
+    .t-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        background: #fff;
+    }
+
+    .abt {
+        width: max-content;
+        min-width: 100%;
+        border-collapse: collapse;
+        font-size: 10.5px;
+        table-layout: auto;
+    }
+
+        .abt td, .abt th {
+            white-space: nowrap;
+        }
+
+        .abt input[type=text], .abt input[type=number], .abt input.lft {
+            box-sizing: border-box;
+        }
+
+        .abt thead .h1 {
+            background: var(--navy);
+        }
+
+        .abt thead .h2 {
+            background: #162030;
+        }
+
+        .abt th {
+            padding: 7px 7px;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: rgba(255,255,255,.85);
+            border-right: 1px solid rgba(255,255,255,.07);
+            white-space: nowrap;
+        }
+
+            .abt th.lft {
+                text-align: left;
+            }
+
+            .abt th.qty-h {
+                background: #1a3a5c;
+            }
+
+            .abt th.amt-h {
+                background: #1a5c2e;
+            }
+
+        .abt td {
+            padding: 3px 5px;
+            border: 1px solid #e8e2dc;
+            vertical-align: middle;
+            text-align: center;
+            background: #fff;
+        }
+
+        .abt input[type=text], .abt input[type=number] {
+            width: 100%;
+            padding: 2px 4px;
+            border: 1px solid #d4cfc9;
+            border-radius: 3px;
+            font-size: 11px;
+            text-align: center;
+            background: #fff;
+            font-family: inherit;
+        }
+
+            .abt input[type=number]::-webkit-outer-spin-button, .abt input[type=number]::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+
+        .abt input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .abt input.lft {
+            text-align: left;
+        }
+
+        .abt input:focus {
+            border-color: var(--accent);
+            background: #fffdf8;
+            outline: none;
+        }
+    /* ROW TYPES */
+    /* GROUP — dark navy, Property Type header */
+    .rg td {
+        background: #0f1e2e !important;
+        color: #fff !important;
+        padding: 7px 10px !important;
+        border-color: #1a2f45 !important;
+    }
+
+    .rg input {
+        background: rgba(255,255,255,.08) !important;
+        color: #fff !important;
+        border-color: rgba(255,255,255,.15) !important;
+        font-weight: 700;
+        font-size: 12px;
+    }
+    /* MAIN — gold/blue (A, B, C numbered) */
+    .rm td {
+        background: #c8daf5 !important;
+        border-color: #a0bce0 !important;
+    }
+
+    .rm input {
+        background: #e8f0fb !important;
+        border-color: #a0bce0 !important;
+        font-weight: 700;
+    }
+
+    .rm .sno-main {
+        background: #1a5c9e !important;
+        color: #fff !important;
+        font-family: 'DM Mono',monospace;
+        font-size: 13px;
+        font-weight: 900;
+        text-align: center;
+        border-color: #144a82 !important;
+    }
+    /* SECTION — blue (1, 2, 3 numbered, with own bkp% and rate) */
+    .rs td {
+        background: #4a90d9 !important;
+        color: #fff !important;
+        border-color: #3a7abf !important;
+    }
+
+    .rs input {
+        background: rgba(255,255,255,.15) !important;
+        color: #fff !important;
+        border-color: rgba(255,255,255,.25) !important;
+        font-weight: 700;
+    }
+
+    .rs .sno-sec {
+        background: #0f3f72 !important;
+        color: #fff !important;
+        border-color: #082c52 !important;
+        font-family: 'DM Mono',monospace;
+        font-weight: 900;
+    }
+    /* DETAIL — yellow/green like Excel */
+    .rd td {
+        background: #fffde7 !important;
+        border-color: #f0e68c !important;
+    }
+
+    .rd:hover td {
+        background: #fff9c4 !important;
+    }
+
+    .rd input {
+        background: #fffef0 !important;
+        border-color: #e8d88a !important;
+    }
+
+        .rd input:focus {
+            background: #fff !important;
+            border-color: var(--accent) !important;
+        }
+    /* AUTO-CALC CELLS */
+    .na {
+        font-family: 'DM Mono',monospace;
+        text-align: right !important;
+        background: #edf5ff !important;
+        font-weight: 600;
+        color: #1a5c9e !important;
+        border-color: #c8daf5 !important;
+    }
+
+    .ng {
+        font-family: 'DM Mono',monospace;
+        text-align: right !important;
+        background: #e8fff2 !important;
+        font-weight: 600;
+        color: #1a7a42 !important;
+        border-color: #b8e0c8 !important;
+    }
+    /* % BREAKUP input — highlighted */
+    .bkp-inp {
+        background: #fff3cd !important;
+        border-color: #ffc107 !important;
+        font-weight: 700;
+        color: #856404 !important;
+    }
+
+    .rate-auto {
+        background: #fff8ed !important;
+        border-color: #e8c87a !important;
+        font-weight: 600;
+    }
+
+    .btn-del {
+        background: #dc3545;
+        color: #fff;
+        border: none;
+        border-radius: 3px;
+        padding: 2px 6px;
+        font-size: 10px;
+        cursor: pointer;
+    }
+
+    .qty-blank {
+        cursor: pointer;
+        min-width: 44px;
+    }
+
+        .qty-blank:hover {
+            background: #fff8ee !important;
+        }
+
+    .qty-blank-hint {
+        display: block;
+        text-align: center;
+        font-size: 11px;
+        color: #ccc;
+        line-height: 1;
+        padding: 2px 0;
+    }
+
+    .qty-blank:hover .qty-blank-hint {
+        color: #ff8c00;
+        font-weight: 700;
+    }
+
+    .btn-del:hover {
+        background: #b02a37;
+    }
+
+    .prop-badge {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 12px;
+        font-size: 10.5px;
+        font-weight: 700;
+    }
+
+    .bs {
+        background: #ff6b2b;
+        color: #fff;
+    }
+
+    .bb {
+        background: #1565c0;
+        color: #fff;
+    }
+
+    .bg {
+        background: #1a8a4a;
+        color: #fff;
+    }
+
+    .bx {
+        background: #7b1fa2;
+        color: #fff;
+    }
+    /* GRAND TOTAL — 3 column layout like Excel */
+    .grand-wrap {
+        margin-top: 20px;
+        overflow-x: auto;
+    }
+
+    .grand-tbl {
+        min-width: 700px;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        margin-left: auto;
+    }
+
+        .grand-tbl th {
+            background: #0f1923;
+            color: #fff;
+            padding: 7px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+            .grand-tbl th.glbl {
+                text-align: right;
+                min-width: 180px;
+            }
+
+        .grand-tbl td {
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            font-family: 'DM Mono',monospace;
+            text-align: right;
+            min-width: 130px;
+        }
+
+        .grand-tbl .lbl-td {
+            text-align: right;
+            font-family: 'DM Sans',sans-serif;
+            font-weight: 600;
+            color: var(--ink-mid);
+            font-size: 12.5px;
+        }
+
+    .gr-grand td {
+        background: var(--accent-lt);
+        font-weight: 700;
+    }
+
+    .gr-gst td {
+        background: var(--green-lt);
+    }
+
+    .gr-bill td {
+        background: var(--blue-lt);
+        font-weight: 700;
+    }
+
+    .gr-ded td {
+        background: #f5f5f5;
+    }
+
+    .gr-totded td {
+        background: #f0f0f0;
+        font-weight: 700;
+    }
+
+    .gr-bal td {
+        background: #fff0f0;
+        font-weight: 700;
+        color: #c62828;
+    }
+
+    .rate-inp {
+        width: 46px;
+        padding: 2px 4px;
+        border: 1.5px solid var(--border);
+        border-radius: 4px;
+        text-align: center;
+        font-size: 12px;
+    }
+
+        .rate-inp:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .rate-inp[readonly], .f-sm[readonly] {
+            background: #f5f2ee;
+            color: var(--ink-mid);
+            cursor: not-allowed;
+            border-color: var(--border);
+        }
+
+    .f-sm {
+        padding: 4px 8px;
+        border: 1.5px solid var(--border);
+        border-radius: 5px;
+        font-size: 12px;
+        background: #fff;
+        width: 120px;
+        text-align: right;
+    }
+    /* MODAL */
+    .modal-bg {
+        position: fixed;
+        inset: 0;
+        background: rgba(10,20,30,.55);
+        z-index: 600;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .modal-bg.open {
+            display: flex;
+        }
+
+    .modal {
+        background: #fff;
+        border-radius: 12px;
+        padding: 24px;
+        min-width: 320px;
+        box-shadow: 0 12px 48px rgba(0,0,0,.22);
+    }
+
+        .modal h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: var(--navy);
+        }
+
+    .modal-btns {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .btn-cancel {
+        padding: 7px 16px;
+        border: 1.5px solid var(--border);
+        background: #fff;
+        border-radius: 7px;
+        font-size: 13px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .btn-ok {
+        padding: 7px 16px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 7px;
+        font-size: 13px;
+        cursor: pointer;
+        font-weight: 700;
+    }
+</style>
+
+<div class="ab-page">
+    <div class="ab-hdr">
+        @*  <a href="/WorkOrder/AbstractList" style="color:#fff;font-size:12.5px;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:5px;margin-right:8px;padding:5px 12px;border:1.5px solid rgba(255,255,255,.35);border-radius:7px;background:rgba(255,255,255,.08);transition:.15s;" onmouseover="this.style.background='rgba(255,255,255,.18)'" onmouseout="this.style.background='rgba(255,255,255,.08)'">&#8592; Abstract List</a> *@
+        <div class="ab-hdr-title">Abstract</div>
+        <div class="ab-hdr-meta">
+            <div class="hm"><div class="hm-lbl">Client</div><div class="hm-val" id="hdr-client">—</div></div>
+            <div class="hm"><div class="hm-lbl">Project</div><div class="hm-val" id="hdr-project">—</div></div>
+            <div class="hm"><div class="hm-lbl">WO No.</div><div class="hm-val" id="hdr-wono">—</div></div>
+            <div class="hm"><div class="hm-lbl">Status</div><div class="hm-val open" id="hdr-status">—</div></div>
+        </div>
+    </div>
+
+    <div class="ab-body">
+        <div class="wo-bar" id="wo-bar">
+            <span>✓</span><span id="wo-bar-msg">Loaded.</span>
+        </div>
+
+        <!-- WORK ORDER DETAILS -->
+        <div class="card">
+            <div class="card-head"><span class="card-head-title">Work Order Details</span></div>
+            <div class="card-body">
+                <div class="fg">
+                    <div>
+                        <div class="fl">Search Work Order</div>
+                        <div class="ac-wrap">
+                            <input class="fi" id="ab_client" placeholder="Type WO No., Client or Project…" autocomplete="off"
+                                   oninput="acSearch()" onfocus="acSearch()" onblur="setTimeout(()=>closeAc(),200)">
+                            <div class="ac-drop" id="ac-drop"></div>
+                        </div>
+                    </div>
+                    <div><div class="fl">Project</div><input class="fi" id="ab_project" readonly></div>
+                    <div><div class="fl">Contractor</div><input class="fi" id="ab_contractor" readonly></div>
+                    <div class="f-full"><div class="fl">Scope of Work</div><input class="fi" id="ab_scope" readonly></div>
+                    <div><div class="fl">WO No.</div><input class="fi" id="ab_wono" readonly></div>
+                    <div><div class="fl"><span style="color:#c0392b;font-weight:900">*</span> Bill No. (RA)</div><input class="fi" id="ab_billno" placeholder="e.g. RA-06" style="border-color:var(--border)"></div>
+                    <div><div class="fl">Bill Period / Document Date</div><input class="fi" type="date" id="ab_date"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIVITY + FILTER BAR -->
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px" id="activity-bar" style="display:none">
+            <span class="fbar-lbl" style="font-size:11px;font-weight:700;color:#6b7a8d;text-transform:uppercase;letter-spacing:.5px">Activity:</span>
+            <select id="ab_activity_sel" onchange="onAbActivityChange(this.value)"
+                    style="padding:5px 26px 5px 10px;border:2px solid #ff6b2b;border-radius:7px;font-size:12.5px;font-weight:700;color:#0f1923;background:#fff;cursor:pointer;appearance:none;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' fill='%23ff6b2b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 8px center;">
+                <option value="all">All Activities</option>
+                <option value="Kitchen">🍳 Kitchen</option>
+                <option value="Wardrobe">🪟 Wardrobe</option>
+            </select>
+        </div>
+
+        <!-- FILTER BAR (property type chips) -->
+        <div class="fbar" id="fbar" style="display:none">
+            <span class="fbar-lbl">Filter:</span>
+            <div id="fbar-btns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="t-wrap">
+            <table class="abt">
+                <thead>
+                    <tr class="h1">
+                        <th rowspan="2" style="width:32px">S.No.</th>
+                        <th rowspan="2" class="lft" style="min-width:220px">Description of Item</th>
+                        <th rowspan="2" style="width:40px">Unit</th>
+                        <th rowspan="2" style="width:52px">BOQ Qty</th>
+                        <th rowspan="2" style="width:58px">% Breakup</th>
+                        <th rowspan="2" style="width:74px">Rate (₹)</th>
+                        <th rowspan="2" style="width:90px;background:#1a3a5c;color:#fff">Amount (₹)</th>
+                        <th colspan="3" class="qty-h">QUANTITIES</th>
+                        <th colspan="3" class="amt-h">BILL AMOUNTS (₹)</th>
+                        <th rowspan="2" style="width:30px">Del</th>
+                    </tr>
+                    <tr class="h2">
+                        <th class="qty-h" style="width:72px">Prev. Bill Qty</th>
+                        <th class="qty-h" style="width:72px">This Bill Qty</th>
+                        <th class="qty-h" style="width:72px">Cumm. Qty</th>
+                        <th class="amt-h" style="width:90px">Prev. Bill Amt</th>
+                        <th class="amt-h" style="width:90px">This Bill Amt</th>
+                        <th class="amt-h" style="width:90px">Cumm. Bill Amt</th>
+                    </tr>
+                </thead>
+                <tbody id="abtbody"></tbody>
+            </table>
+        </div>
+
+        <!-- GRAND TOTAL — 3 columns like Excel -->
+        <div class="grand-wrap" id="grand-wrap">
+            <table class="grand-tbl">
+                <thead>
+                    <tr>
+                        <th class="glbl"></th>
+                        <th style="min-width:130px">Prev. Bill Amt (₹)</th>
+                        <th style="min-width:130px">This Bill Amt (₹)</th>
+                        <th style="min-width:130px">Cumm. Bill Amt (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="gr-grand">
+                        <td class="lbl-td">Grand Total</td>
+                        <td id="g_prev">₹ 0</td>
+                        <td id="g_this">₹ 0</td>
+                        <td id="g_cumm">₹ 0</td>
+                    </tr>
+                    <tr class="gr-gst">
+                        <td class="lbl-td">GST &nbsp;<input type="number" class="rate-inp" id="g_gstr" value="18" min="0" max="100" oninput="calcGrand()">%</td>
+                        <td id="g_gst_prev">₹ 0</td>
+                        <td id="g_gst_this">₹ 0</td>
+                        <td id="g_gst_cumm">₹ 0</td>
+                    </tr>
+                    <tr class="gr-bill">
+                        <td class="lbl-td">Bill Amount</td>
+                        <td id="g_bill_prev">₹ 0</td>
+                        <td id="g_bill_this">₹ 0</td>
+                        <td id="g_bill_cumm">₹ 0</td>
+                    </tr>
+                    <tr class="gr-ded">
+                        <td class="lbl-td">TDS &nbsp;<input type="number" class="rate-inp" id="g_tdsr" value="2" min="0" max="100" oninput="calcGrand()">%</td>
+                        <td id="g_tds_prev">₹ 0</td>
+                        <td id="g_tds_this">₹ 0</td>
+                        <td id="g_tds_cumm">₹ 0</td>
+                    </tr>
+                    <tr class="gr-ded">
+                        <td class="lbl-td">Other Deduction</td>
+                        <td><input type="number" id="g_od_prev" value="0" class="f-sm" oninput="calcGrand()"></td>
+                        <td><input type="number" id="g_od_this" value="0" class="f-sm" oninput="calcGrand()"></td>
+                        <td><input type="number" id="g_od_cumm" value="0" class="f-sm" oninput="calcGrand()"></td>
+                    </tr>
+                    <tr class="gr-ded">
+                        <td class="lbl-td">Hold</td>
+                        <td><input type="number" id="g_hd_prev" value="0" class="f-sm" oninput="calcGrand()"></td>
+                        <td><input type="number" id="g_hd_this" value="0" class="f-sm" oninput="calcGrand()"></td>
+                        <td><input type="number" id="g_hd_cumm" value="0" class="f-sm" oninput="calcGrand()"></td>
+                    </tr>
+                    <tr class="gr-totded">
+                        <td class="lbl-td">Total Deduction</td>
+                        <td id="g_totded_prev">₹ 0</td>
+                        <td id="g_totded_this">₹ 0</td>
+                        <td id="g_totded_cumm">₹ 0</td>
+                    </tr>
+                    <tr class="gr-bal">
+                        <td class="lbl-td">Balance to Be Receivable</td>
+                        <td id="g_bal_prev">₹ 0</td>
+                        <td id="g_bal_this">₹ 0</td>
+                        <td id="g_bal_cumm">₹ 0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SAVE / EDIT / CANCEL BUTTONS -->
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;" id="action-btn-wrap">
+            <button class="tbtn" id="btn-cancel-edit" style="display:none;background:#fff0f0;color:#c0392b;border:1.5px solid #f5c6c2;font-size:13px;padding:10px 20px;border-radius:8px;font-weight:700;cursor:pointer" onclick="cancelEdit()">✕ Cancel</button>
+            <button class="tbtn" id="btn-sync" style="display:none;background:#0f3f72;color:#fff;font-size:13px;padding:10px 20px;border-radius:8px;font-weight:700;box-shadow:var(--shadow);cursor:pointer" title="Re-read Work Order items — adds new items, removes deleted ones, preserves your stages & breakups" onclick="syncFromWO()">🔄 Sync from WO</button>
+            <button class="tbtn" id="btn-save" style="background:var(--green);color:#fff;font-size:13px;padding:10px 24px;border-radius:8px;font-weight:700;box-shadow:var(--shadow)" onclick="saveAb()">💾 Save Abstract</button>
+            <button class="tbtn" id="btn-edit" style="display:none;background:var(--accent);color:#fff;font-size:13px;padding:10px 24px;border-radius:8px;font-weight:700;box-shadow:var(--shadow)" onclick="enableEdit()">✏️ Edit Abstract</button>    <button class="tbtn" id="btn-close-list" style="background:#fff;color:var(--ink-mid);border:1.5px solid var(--border);font-size:13px;padding:10px 20px;border-radius:8px;font-weight:700;cursor:pointer" onclick="window.location.href='/WorkOrder/AbstractList'">✕ Close</button>
+        </div>
+    </div><!-- /ab-body -->
+</div><!-- /ab-page -->
+<!-- ADD TYPE MODAL -->
+<div class="modal-bg" id="type-modal">
+    <div class="modal">
+        <h3>Add Property Type</h3>
+        <div class="fl">Type Name</div>
+        <input class="fi" id="type-inp" placeholder="e.g. Studio / 1.5 BHK / 2 BHK" style="margin-top:4px" autocomplete="off" list="dl-prop-types">
+        <datalist id="dl-prop-types"></datalist>
+        <div class="modal-btns">
+            <button class="btn-cancel" onclick="closeTypeModal()">Cancel</button>
+            <button class="btn-ok" onclick="confirmType()">Add</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ─── STATE ───────────────────────────────────────────────────────────────────
+    var allWOs=[], curWO=null, rows=[], propTypes=[], acIdx=-1, activeFlt='all', savedOnce=false, editMode=true;
+    var abActivity='all';  // 'all' | 'Kitchen' | 'Wardrobe'
+    var masterPropTypesAb=[];  // [{id,name,activityType}] loaded from master
+    var masterWorkStages=[];  // loaded from master
+
+    // ─── BUTTON BAR ───────────────────────────────────────────────────────────────
+    // Single source of truth for all button visibility.
+    // Call this whenever curWO, editMode, or savedOnce changes.
+    function refreshBtns(){
+        var hasCurWO = curWO !== null;
+        var s = document.getElementById('btn-save');
+        var sy = document.getElementById('btn-sync');
+        var e = document.getElementById('btn-edit');
+        var c = document.getElementById('btn-cancel-edit');
+        if(!s||!sy) return;
+        if(!hasCurWO){
+            // No WO selected — hide everything except close
+            s.style.display='none'; sy.style.display='none';
+            if(e) e.style.display='none'; if(c) c.style.display='none';
+            return;
+        }
+        if(editMode){
+            // Edit mode: Save + Sync visible, Edit hidden, Cancel visible if backup exists
+            s.style.display='inline-flex'; sy.style.display='inline-flex';
+            if(e) e.style.display='none';
+            if(c) c.style.display=(rowsBackup!==null)?'inline-flex':'none';
+        } else {
+            // View mode (after save): Save + Sync hidden, Edit button visible
+            s.style.display='none'; sy.style.display='none';
+            if(e) e.style.display='inline-flex';
+            if(c) c.style.display='none';
+        }
+    }
+
+    // ─── INIT ─────────────────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded',async function(){
+        // Load property types from master for autocomplete
+        try {
+            var ptRes = await fetch('/Master/GetPropertyTypes');
+            var ptList = await ptRes.json();
+            var dl = document.getElementById('dl-prop-types');
+            if(dl) dl.innerHTML = ptList.map(function(n){ return '<option value="'+n.replace(/"/g,'&quot;')+'">'; }).join('');
+        } catch(e){}
+
+        // Load work stages from master
+        try {
+            var wsRes = await fetch('/Master/GetWorkStages');
+            masterWorkStages = await wsRes.json();
+        } catch(e){ masterWorkStages=[]; }
+
+        // Block page if no work stages
+        if(!masterWorkStages || masterWorkStages.length===0){
+            var abBody=document.querySelector('.ab-body');
+            if(abBody){
+                abBody.innerHTML='<div style="margin:48px auto;max-width:520px;background:#fff8e1;border:2px solid #f9a825;border-radius:12px;padding:32px;text-align:center;font-family:inherit;">'
+                    +'<div style="font-size:2rem;margin-bottom:10px">⚠️</div>'
+                    +'<div style="font-size:17px;font-weight:700;color:#795548;margin-bottom:8px">No Work Stages in Master</div>'
+                    +'<div style="font-size:13.5px;color:#5d4037;margin-bottom:18px">Please add at least one Work Stage in <strong>Master → Work Stages</strong> before using the Abstract.</div>'
+                    +'<a href="/Master/WorkStages" style="display:inline-block;background:#f9a825;color:#fff;font-weight:700;padding:10px 24px;border-radius:8px;text-decoration:none;font-size:13px">Go to Master → Work Stages</a>'
+                    +'</div>';
+            }
+            return;
+        }
+
+        try{var r=await fetch('/WorkOrder/GetAll');var all=await r.json();
+            allWOs=all.filter(function(w){var s=(w.status||'').toLowerCase();return s!=='cancelled'&&s!=='canceled'&&s!=='closed';});
+        }catch(e){allWOs=[];}
+        renderTable();calcGrand();
+
+        // Auto-load WO if woId passed in URL
+        var params=new URLSearchParams(window.location.search);
+        var woId=parseInt(params.get('woId')||'0');
+        if(woId>0){
+            // Also include closed/cancelled WOs for edit
+            try{var r2=await fetch('/WorkOrder/GetAll');var all2=await r2.json();
+                var wo=all2.find(function(w){return w.id===woId;});
+                if(wo) await selWO(wo.id);
+            }catch(e){}
+        }
+    });
+
+    // ─── AUTOCOMPLETE ──────────────────────────────────────────────────────────────
+    function acSearch(){
+        var q=(document.getElementById('ab_client').value||'').toLowerCase().trim();
+        var drop=document.getElementById('ac-drop');
+        var m=q?allWOs.filter(function(w){return(w.client||'').toLowerCase().includes(q)||(w.project||'').toLowerCase().includes(q)||(w.workOrderNo||'').toLowerCase().includes(q);}).slice(0,12):allWOs.slice(0,12);
+        if(!m.length){drop.innerHTML='<div style="padding:12px;text-align:center;color:var(--ink-soft);font-size:12px">No matching work orders</div>';drop.classList.add('open');return;}
+        acIdx=-1;
+        drop.innerHTML=m.map(function(w){return'<div class="ac-item" onmousedown="selWO('+w.id+')">'
+            +'<div class="ac-item-top">'+esc(w.workOrderNo)+' — '+esc(w.client)+'</div>'
+            +'<div class="ac-item-sub">'+esc(w.project)+' &nbsp;·&nbsp; '+esc(w.contractor||'')+' &nbsp;·&nbsp; <strong style="color:var(--green)">'+esc(w.status)+'</strong></div>'
+            +'</div>';}).join('');
+        drop._m=m; drop.classList.add('open');
+    }
+    document.getElementById('ab_client').addEventListener('keydown',function(e){
+        var drop=document.getElementById('ac-drop'),its=drop.querySelectorAll('.ac-item');
+        if(!drop.classList.contains('open')||!its.length)return;
+        if(e.key==='ArrowDown'){e.preventDefault();acIdx=Math.min(acIdx+1,its.length-1);hiAc(its);}
+        else if(e.key==='ArrowUp'){e.preventDefault();acIdx=Math.max(acIdx-1,0);hiAc(its);}
+        else if(e.key==='Enter'){e.preventDefault();if(acIdx>=0&&drop._m)selWO(drop._m[acIdx].id);}
+        else if(e.key==='Escape')closeAc();
+    });
+    function hiAc(its){its.forEach(function(t,i){t.classList.toggle('active',i===acIdx);});if(acIdx>=0)its[acIdx].scrollIntoView({block:'nearest'});}
+    function closeAc(){document.getElementById('ac-drop').classList.remove('open');}
+
+    // ─── SELECT WO ────────────────────────────────────────────────────────────────
+    async function selWO(woId){
+        var wo=allWOs.find(function(w){return w.id===woId;});if(!wo)return;
+        curWO=wo;closeAc();
+        document.getElementById('ab_client').value=wo.client||'';
+        document.getElementById('ab_client').setAttribute('readonly','readonly');
+        document.getElementById('ab_client').style.background='#f5f2ee';
+        document.getElementById('ab_client').style.cursor='not-allowed';
+        document.getElementById('ab_project').value=wo.project||'';
+        document.getElementById('ab_contractor').value=wo.contractor||'';
+        document.getElementById('ab_scope').value=wo.scopeOfWork||'';
+        document.getElementById('ab_wono').value=wo.workOrderNo;
+        document.getElementById('ab_billno').value=wo.billNo||'';
+        document.getElementById('ab_date').value=wo.dateIso||'';
+        updHdr();
+        document.getElementById('wo-bar-msg').textContent='Work order '+wo.workOrderNo+' loaded — '+wo.client+' / '+wo.project;
+        document.getElementById('wo-bar').classList.add('show');
+        document.getElementById('abtbody').innerHTML='<tr><td colspan="15" style="text-align:center;padding:28px;color:var(--ink-soft)">⏳ Loading…</td></tr>';
+        await loadRows(woId);
+    }
+
+    function changeWO(){
+        if(rows.length>0&&!confirm('Changing the Work Order will clear the current abstract. Continue?')) return;
+        curWO=null; rows=[]; propTypes=[]; activeFlt='all';
+        var cl=document.getElementById('ab_client');
+        cl.removeAttribute('readonly'); cl.style.background=''; cl.style.cursor=''; cl.value='';
+        ['ab_project','ab_contractor','ab_scope','ab_wono','ab_billno','ab_date'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+        document.getElementById('wo-bar').classList.remove('show');
+        updHdr(); refreshBtns(); renderChips(); renderFilterBar(); renderTable(); calcGrand();
+        setTimeout(function(){document.getElementById('ab_client').focus();},50);
+    }
+
+    async function loadRows(id){
+        try{
+            var r=await fetch('/WorkOrder/GetAbstractRows?workOrderId='+id);
+            var d=await r.json();
+            rows=d.map(function(r){return{
+                rowType:r.rowType||'detail', desc:r.description||'',
+                unit:r.unit||'', qty:parseFloat(r.qty)||0, rate:parseFloat(r.rate)||0,
+                bkp:parseFloat(r.breakupPercent)||0, prevQ:parseFloat(r.prevBillQty)||0,
+                thisQ:parseFloat(r.thisBillQty)||0
+            };});
+        }catch(e){rows=[];}
+
+        // ── Pass 1: sections — always recompute rate from bkp (bkp% of MAIN rate) ──
+        for(var i=0;i<rows.length;i++){
+            var row=rows[i];
+            if(row.rowType==='section'&&row.bkp>0){
+                var pr=getParentRate(i,'section');
+                if(pr>0) row.rate=Math.round((row.bkp/100)*pr*100)/100;
+            }
+        }
+        // ── Pass 2: sections with rate but no bkp → back-compute bkp from rate ──
+        for(var i=0;i<rows.length;i++){
+            var row=rows[i];
+            if(row.rowType==='section'&&row.rate>0&&(!row.bkp||row.bkp===0)){
+                var pr=getParentRate(i,'section');
+                if(pr>0) row.bkp=Math.round((row.rate/pr)*10000)/100;
+            }
+        }
+        // ── Pass 3: details — recompute rate from bkp (bkp% of nearest SECTION or MAIN rate) ──
+        for(var i=0;i<rows.length;i++){
+            var row=rows[i];
+            if(row.rowType==='detail'&&row.bkp>0){
+                var pr=getParentRate(i,'detail');
+                if(pr>0) row.rate=Math.round((row.bkp/100)*pr*100)/100;
+            }
+        }
+        // ── Pass 4: details with rate but no bkp → back-compute bkp ──
+        for(var i=0;i<rows.length;i++){
+            var row=rows[i];
+            if(row.rowType==='detail'&&row.rate>0&&(!row.bkp||row.bkp===0)){
+                var pr=getParentRate(i,'detail');
+                if(pr>0) row.bkp=Math.round((row.rate/pr)*10000)/100;
+            }
+        }
+
+        propTypes=[];
+        rows.forEach(function(row){if(row.rowType==='group'&&row.desc)propTypes.push({label:row.desc});});
+        activeFlt='all';
+        if(rows.length>0){
+            savedOnce=true; editMode=true;   // existing abstract opens ready to edit
+            unlockGrandTable();
+            toast('Abstract loaded for '+document.getElementById('ab_wono').value);
+        } else {
+            savedOnce=false; editMode=true;
+        }
+        refreshBtns();
+        renderChips();renderFilterBar();renderTable();calcGrand();
+    }
+
+    function clearWO(){
+        curWO=null;rows=[];propTypes=[];activeFlt='all';
+        ['ab_client','ab_project','ab_contractor','ab_scope','ab_wono','ab_billno','ab_date'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+        document.getElementById('wo-bar').classList.remove('show');
+        var pc=document.getElementById('prop-card');if(pc)pc.style.display='none';
+        updHdr();refreshBtns();renderChips();renderFilterBar();renderTable();calcGrand();
+    }
+    function updHdr(){
+        document.getElementById('hdr-client').textContent=document.getElementById('ab_client').value||'—';
+        document.getElementById('hdr-project').textContent=document.getElementById('ab_project').value||'—';
+        document.getElementById('hdr-wono').textContent=document.getElementById('ab_wono').value||'—';
+        document.getElementById('hdr-status').textContent=curWO?(curWO.status||'Open'):'—';
+    }
+
+    // ─── PROPERTY CHIPS ───────────────────────────────────────────────────────────
+    function getChipCls(l){
+        var d=(l||'').toLowerCase();
+        if(d.includes('studio'))return{cls:'chip-s',ico:'S',badge:'bs'};
+        if(d.includes('1.5'))   return{cls:'chip-b',ico:'1.5',badge:'bb'};
+        if(d.includes('2'))     return{cls:'chip-g',ico:'2',badge:'bg'};
+        return{cls:'chip-x',ico:'?',badge:'bx'};
+    }
+    function renderChips(){
+        var wrap=document.getElementById('prop-chips'),card=document.getElementById('prop-card');
+        if(!wrap||!card)return;
+        if(!propTypes.length){card.style.display='none';wrap.innerHTML='';return;}
+        card.style.display='block';
+        wrap.innerHTML=propTypes.map(function(pt,i){var c=getChipCls(pt.label);
+            return'<span class="prop-chip '+c.cls+(activeFlt===pt.label?' act':'')+'\" onclick="setFlt(\''+esc(pt.label)+'\')">'
+                +'<span class="chip-ico"><span class="prop-badge '+c.badge+'" style="padding:0 3px;font-size:9px">'+esc(c.ico)+'</span></span>'+esc(pt.label)+'</span>';
+        }).join('')+'<button class="btn-add-type" onclick="openTypeModal()">+ Add Type</button>';
+    }
+    function renderFilterBar(){
+        var bar=document.getElementById('fbar'),btns=document.getElementById('fbar-btns');
+        var abar=document.getElementById('activity-bar');
+
+        // Filter propTypes by selected activity
+        var visibleTypes = abActivity==='all' ? propTypes : propTypes.filter(function(pt){
+            var match=masterPropTypesAb.find(function(m){return m.name===pt.label;});
+            if(!match) return true; // unknown → show
+            return match.activityType===abActivity;
+        });
+
+        // Show/hide activity bar
+        if(abar) abar.style.display = propTypes.length>0 ? 'flex' : 'none';
+
+        if(visibleTypes.length<=1){bar.style.display='none';return;}
+        bar.style.display='flex';
+        var h='<button class="fbtn'+(activeFlt==='all'?' act':'')+'" onclick="setFlt(\'all\')">All</button>';
+        visibleTypes.forEach(function(pt){
+            h+='<button class="fbtn'+(activeFlt===pt.label?' act':'')+'" onclick="setFlt(\''+esc(pt.label)+'\')">'+esc(pt.label)+'</button>';
+        });
+        btns.innerHTML=h;
+
+        // If current filter is not in visible types, reset to 'all'
+        if(activeFlt!=='all' && !visibleTypes.find(function(pt){return pt.label===activeFlt;})){
+            activeFlt='all'; renderTable();
+        }
+    }
+
+    function onAbActivityChange(val){
+        abActivity=val;
+        activeFlt='all';
+        renderChips();renderFilterBar();renderTable();
+        // Update sync from WO to respect activity filter
+    }
+
+    // Load master property types for activity detection
+    (async function loadMasterPropTypesAb(){
+        try{
+            var res=await fetch('/Master/GetPropertyTypes');
+            if(res.ok) masterPropTypesAb=await res.json();
+        }catch(e){masterPropTypesAb=[];}
+    })();
+    function setFlt(l){
+        activeFlt=l;
+        renderChips();renderFilterBar();renderTable();
+        // Show grand total only when viewing ALL property types
+        var gw=document.getElementById('grand-wrap');
+        if(gw) gw.style.display=(l==='all'?'block':'none');
+    }
+    function openTypeModal(){document.getElementById('type-inp').value='';document.getElementById('type-modal').classList.add('open');setTimeout(function(){document.getElementById('type-inp').focus();},50);}
+    function closeTypeModal(){document.getElementById('type-modal').classList.remove('open');}
+    function confirmType(){
+        var n=(document.getElementById('type-inp').value||'').trim();if(!n)return;
+        propTypes.push({label:n});renderChips();renderFilterBar();closeTypeModal();
+    }
+    document.getElementById('type-inp').addEventListener('keydown',function(e){if(e.key==='Enter')confirmType();if(e.key==='Escape')closeTypeModal();});
+
+    // ─── PARENT RATE LOOKUP ───────────────────────────────────────────────────────
+    // SECTION rows  → bkp% is % of nearest MAIN rate
+    // DETAIL rows   → bkp% is % of nearest SECTION rate
+    function getParentRate(i, forType){
+        forType=forType||rows[i].rowType;
+
+        if(forType==='section'){
+            // section bkp% → main rate
+            for(var k=i-1;k>=0;k--){
+                if(rows[k].rowType==='group') break;
+                if(rows[k].rowType==='main') return rows[k].rate||0;
+            }
+        }
+
+        if(forType==='detail'){
+            // detail bkp% → nearest MAIN rate (detail % is always % of main item rate)
+            for(var k=i-1;k>=0;k--){
+                if(rows[k].rowType==='group') break;
+                if(rows[k].rowType==='main') return rows[k].rate||0;
+            }
+        }
+
+        // fallback: highest rate in group
+        var gS=0;
+        for(var k=i-1;k>=0;k--){if(rows[k].rowType==='group'){gS=k+1;break;}}
+        var mx=0;
+        for(var k=gS;k<i;k++) if(rows[k].rate>mx) mx=rows[k].rate;
+        return mx;
+    }
+
+    // ─── SECTION AMOUNT = (bkp% / 100) × mainRate × mainQty ─────────────────────
+    // This ensures section amount never exceeds its parent main amount
+    function getSectionAmount(i){
+        var r=rows[i];
+        // Find nearest MAIN row above (within same group)
+        for(var k=i-1;k>=0;k--){
+            if(rows[k].rowType==='group') break;
+            if(rows[k].rowType==='main'){
+                var mainAmt=(rows[k].qty||0)*(rows[k].rate||0);
+                return Math.round((r.bkp/100)*mainAmt*100)/100;
+            }
+        }
+        // Fallback: rate × qty (for sections without a main parent)
+        return (r.qty||0)*(r.rate||0);
+    }
+
+    // ─── SECTION BILL AMOUNTS = (sectionBkp/100) × main's bill amounts ───────────
+    // Excel model: each section is a % of the parent main item's bill value
+    // Returns {pa, ta, ca} — Prev, This, Cumm bill amounts
+    function getSectionBillAmounts(secIdx){
+        var r=rows[secIdx];
+        var bkp=(r.bkp||0)/100;
+        // Find parent MAIN row
+        for(var k=secIdx-1;k>=0;k--){
+            if(rows[k].rowType==='group') break;
+            if(rows[k].rowType==='main'){
+                var mb=getMainBillAmounts(k);
+                var pa=Math.round(bkp*mb.pa*100)/100;
+                var ta=Math.round(bkp*mb.ta*100)/100;
+                return {pa:pa, ta:ta, ca:pa+ta};
+            }
+        }
+        // Fallback: no main parent — return zeros
+        return {pa:0, ta:0, ca:0};
+    }
+
+    // ─── MAIN BILL AMOUNTS = prevBillQty × Rate and thisBillQty × Rate ───────────
+    // Excel model: main item bill amounts come from its own prev/this qty × rate
+    // Returns {pa, ta, ca}
+    function getMainBillAmounts(mainIdx){
+        var r=rows[mainIdx];
+        var rate=r.rate||0;
+        var pa=Math.round((r.prevQ||0)*rate*100)/100;
+        var ta=Math.round((r.thisQ||0)*rate*100)/100;
+        return {pa:pa, ta:ta, ca:pa+ta};
+    }
+
+    // ─── UPDATE SECTION BILL AMOUNT DISPLAY CELLS ─────────────────────────────────
+    function updSectionBillCells(secIdx){
+        var b=getSectionBillAmounts(secIdx);
+        setCell('f'+secIdx+'_pa',fmtD(b.pa));
+        setCell('f'+secIdx+'_ta',fmtD(b.ta));
+        setCell('f'+secIdx+'_ca',fmtD(b.ca));
+    }
+
+    // ─── UPDATE MAIN BILL AMOUNT DISPLAY CELLS ────────────────────────────────────
+    function updMainBillCells(mainIdx){
+        var b=getMainBillAmounts(mainIdx);
+        setCell('f'+mainIdx+'_pa',fmtD(b.pa));
+        setCell('f'+mainIdx+'_ta',fmtD(b.ta));
+        setCell('f'+mainIdx+'_ca',fmtD(b.ca));
+    }
+
+    // ─── WALK UP AND UPDATE SECTION & MAIN PARENTS OF A DETAIL ROW ───────────────
+    function updParentBillCells(detailIdx){
+        var foundSec=-1, foundMain=-1;
+        for(var k=detailIdx-1;k>=0;k--){
+            if(rows[k].rowType==='group') break;
+            if(rows[k].rowType==='section'&&foundSec<0) foundSec=k;
+            if(rows[k].rowType==='main'&&foundMain<0){ foundMain=k; break; }
+        }
+        if(foundSec>=0) updSectionBillCells(foundSec);
+        if(foundMain>=0) updMainBillCells(foundMain);
+    }
+
+    // ─── CASCADE SECTION RATE → DETAIL ROWS ─────────────────────────────────────
+    // When a section's rate changes, recalculate all detail rows under it that have bkp>0
+    function cascadeSectionToDetails(secIdx){
+        // Detail bkp% is % of MAIN item rate, so cascade from main rate (not section rate)
+        var mainRate=0;
+        for(var m=secIdx-1;m>=0;m--){
+            if(rows[m].rowType==='group') break;
+            if(rows[m].rowType==='main'){mainRate=rows[m].rate||0;break;}
+        }
+        if(mainRate<=0) mainRate=rows[secIdx].rate||0; // fallback if no main above
+        for(var k=secIdx+1;k<rows.length;k++){
+            var cr=rows[k];
+            if(cr.rowType==='group'||cr.rowType==='section'||cr.rowType==='main') break;
+            if(cr.rowType==='detail'&&cr.bkp>0&&mainRate>0){
+                cr.rate=Math.round((cr.bkp/100)*mainRate*100)/100;
+                setInp('f'+k+'_rate',cr.rate);
+                updDetailCells(k);
+            }
+        }
+        // After all detail rates updated, refresh section and main bill totals
+        updParentBillCells(secIdx+1<rows.length?secIdx+1:secIdx);
+    }
+
+    // ─── RENDER TABLE ─────────────────────────────────────────────────────────────
+    function renderTable(){
+        var tb=document.getElementById('abtbody');
+
+        // First, determine which group labels are visible for current activity
+        function groupMatchesActivity(groupLabel){
+            if(abActivity==='all') return true;
+            var match=masterPropTypesAb.find(function(m){return m.name===groupLabel;});
+            if(!match) return true; // unknown → show
+            return match.activityType===abActivity;
+        }
+
+        // Filter rows: respect both abActivity AND activeFlt (property type chip)
+        var vis;
+        if(activeFlt!=='all'&&propTypes.length>0){
+            // Property type chip filter (already implies activity)
+            var inG=false,fl=[];
+            for(var i=0;i<rows.length;i++){
+                if(rows[i].rowType==='group') inG=(rows[i].desc===activeFlt);
+                if(rows[i].rowType==='group'&&rows[i].desc===activeFlt) fl.push({r:rows[i],i:i});
+                else if(inG&&rows[i].rowType!=='group') fl.push({r:rows[i],i:i});
+            }
+            vis=fl;
+        } else {
+            // Show all rows but filter out groups that don't match the selected activity
+            var inAct=false, actVis=[];
+            for(var ai=0;ai<rows.length;ai++){
+                var row=rows[ai];
+                if(row.rowType==='group'){
+                    inAct=groupMatchesActivity(row.desc);
+                    if(inAct) actVis.push({r:row,i:ai});
+                } else if(inAct){
+                    actVis.push({r:row,i:ai});
+                }
+            }
+            vis=actVis;
+        }
+        if(!vis.length){
+            tb.innerHTML='<tr><td colspan="15" style="text-align:center;padding:28px;color:var(--ink-soft)">'+(curWO?'No rows yet. Use the toolbar to add rows, or they load automatically from the work order.':'Type a work order number or client name above to load the abstract automatically.')+'</td></tr>';
+            return;
+        }
+        var sno=0, secSno=0;
+        tb.innerHTML=vis.map(function(entry){
+            var r=entry.r, i=entry.i;
+
+            // GROUP row
+            if(r.rowType==='group'){
+                sno=0; secSno=0;
+                var badge=mkBadge(r.desc);
+                var ro=!r._isNew;
+                return'<tr class="rg" data-i="'+i+'">'
+                    +'<td style="text-align:center">'+badge+'</td>'
+                    +'<td colspan="9" style="text-align:left">'
+                    +'<span style="font-size:10px;opacity:.5;margin-right:4px">PROPERTY TYPE:</span>'
+                    +'<input type="text" class="lft" value="'+esc(r.desc)+'" placeholder="Studio / 1.5 BHK / 2 BHK…" list="dl-prop-types" '+(ro?'readonly style="min-width:200px;font-weight:700;cursor:not-allowed;opacity:.75"':'oninput="ri('+i+',\'desc\',this.value)" style="min-width:200px;font-weight:700;"')+'>'
+                    +(editMode?'':'')
+                    +'</td>'
+                    +'<td colspan="4">'+(r._isNew?'<button class="btn-del" onclick="del('+i+')">✕</button>':'')+'</td></tr>';
+            }
+
+            // MAIN row (A,B,C — blue)
+            if(r.rowType==='main'){
+                sno++;
+                secSno=0;
+                var al='ABCDEFGHIJKLMNOPQRSTUVWXYZ'[sno-1]||sno;
+                var ba=r.qty*r.rate;
+                var ro=!r._isNew;
+                var roAttr=ro?'readonly style="cursor:not-allowed;opacity:.75"':'';
+                var mb=getMainBillAmounts(i);
+                var _woAmt = (r.qty||0)*(r.rate||0);
+                return'<tr class="rm" data-i="'+i+'">'
+                    +'<td class="sno-main">'+al+'</td>'
+                    +'<td style="text-align:left"><input type="text" class="lft" value="'+esc(r.desc)+'" placeholder="Supply & installation of Complete Kitchen…" '+(ro?'readonly style="font-weight:700;cursor:not-allowed;opacity:.75"':'oninput="ri('+i+',\'desc\',this.value)" style="font-weight:700;"')+'></td>'
+                    +'<td><input type="text" value="'+esc(r.unit||'Nos.')+'" style="width:38px" '+(ro?'readonly style="cursor:not-allowed;opacity:.75"':'oninput="ri('+i+',\'unit\',this.value)"')+'></td>'
+                    +'<td class="na" style="font-weight:600;text-align:center;color:var(--ink-mid)">'+(r.qty||'')+'</td>'
+                    +'<td></td>'
+                    +'<td><input id="f'+i+'_rate" type="number" value="'+r.rate+'" '+(ro?'readonly style="font-weight:700;cursor:not-allowed;opacity:.75"':'oninput="ri('+i+',\'rate\',this.value)" style="font-weight:700"')+'></td>'
+                    +'<td class="na" style="font-weight:700;color:#0f3f72;text-align:right;padding-right:6px">'+(_woAmt>0?fmtINR(_woAmt):'')+'</td>'
+
+                    +'<td><input id="f'+i+'_prevQ" type="number" value="'+r.prevQ+'" style="font-weight:700;background:#dce8f5!important" title="Previous Bill Qty" oninput="ri('+i+',\'prevQ\',this.value)"></td>'
+                    +'<td><input id="f'+i+'_thisQ" type="number" value="'+r.thisQ+'" style="font-weight:700;background:#d5f0e0!important" title="This Bill Qty" oninput="ri('+i+',\'thisQ\',this.value)"></td>'
+                    +'<td class="na" id="f'+i+'_cq" style="font-weight:700">'+fmtD(r.prevQ+r.thisQ)+'</td>'
+                    +'<td class="na" id="f'+i+'_pa" style="font-weight:700;color:#1a5c9e">'+fmtD(mb.pa)+'</td>'
+                    +'<td class="ng" id="f'+i+'_ta" style="font-weight:700">'+fmtD(mb.ta)+'</td>'
+                    +'<td class="na" id="f'+i+'_ca" style="font-weight:700;color:#1a5c9e">'+fmtD(mb.ca)+'</td>'
+                    +'<td style="white-space:nowrap;text-align:center">'
+                    +(editMode
+                        ? '<select onchange="addStageAfterMain('+i+',this.value);this.value=\'\';" title="Add a stage under this item" style="padding:2px 5px;border:1.5px solid #1a5c9e;border-radius:4px;background:#e8f0fb;color:#0f3f72;font-size:10px;font-weight:700;cursor:pointer;max-width:90px"><option value="">⤵ Stage…</option>'+masterWorkStages.map(function(s){return'<option value="'+esc(s)+'">'+esc(s)+'</option>';}).join('')+'</select>'
+                        : '')
+                    +(r._isNew?'<button class="btn-del" style="margin-left:3px" onclick="del('+i+')">✕</button>':'')
+                    +'</td></tr>';
+            }
+
+            // SECTION row (1,2,3 — blue, with own bkp% and rate derived from MAIN)
+            if(r.rowType==='section'){
+                secSno++;
+                var lock=!editMode;
+                var sb=getSectionBillAmounts(i);
+                var _mainR=getParentRate(i,'section');
+                var _secTip=r.bkp>0?'title="'+r.bkp+'% \u00d7 \u20b9'+fmtD(_mainR)+' (Main Rate) = \u20b9'+fmtD(r.rate)+'"':'title="Enter Rate directly OR enter % Breakup below"';
+                var _bkpTip='title="% of Main Rate (\u20b9'+fmtD(_mainR)+'). Type % \u2192 Rate auto-fills, or type Rate \u2192 % auto-fills"';
+                return'<tr class="rs" data-i="'+i+'">'
+                    +'<td class="sno-sec">'+secSno+'</td>'
+                    +'<td style="text-align:left"><input type="text" class="lft" value="'+esc(r.desc)+'" placeholder="DELIVERY / Installation / HANDOVER" '+(lock?'readonly style="font-weight:700;cursor:not-allowed;opacity:.8"':'oninput="ri('+i+',\'desc\',this.value)" style="font-weight:700;letter-spacing:.4px;"')+'></td>'
+                    +'<td></td><td></td>'
+                    +'<td><input id="f'+i+'_bkp" type="number" min="0" max="100" value="'+(r.bkp||'')+'" placeholder="%" '+(lock?'readonly style="cursor:not-allowed;opacity:.8"':'oninput="ri('+i+',\'bkp\',this.value)" '+_bkpTip+' class="bkp-inp"')+'></td>'
+                    +'<td><input id="f'+i+'_rate" type="number" value="'+r.rate+'" '+(lock?'readonly style="cursor:not-allowed;opacity:.8"':'oninput="ri('+i+',\'rate\',this.value)" '+_secTip+(r.bkp>0?' class="rate-auto"':''))+'></td>'
+                    +'<td></td>'
+
+                    +'<td></td><td></td><td></td>'
+                    +'<td class="na" id="f'+i+'_pa" style="font-weight:700;color:#1a5c9e">'+fmtD(sb.pa)+'</td>'
+                    +'<td class="ng" id="f'+i+'_ta" style="font-weight:700">'+fmtD(sb.ta)+'</td>'
+                    +'<td class="na" id="f'+i+'_ca" style="font-weight:700;color:#1a5c9e">'+fmtD(sb.ca)+'</td>'
+                    +'<td style="white-space:nowrap">'
+                    +(editMode?'<button title="Add Detail row at end of this section" onclick="insertAtSectionEnd('+i+')" style="padding:1px 6px;font-size:9px;font-weight:700;border:none;border-radius:3px;background:#c8a000;color:#fff;cursor:pointer;margin-right:2px">⤵ Row</button>':'')
+                    +(editMode?'<button class="btn-del" onclick="del('+i+')">✕</button>':'')
+                    +'</td></tr>';
+            }
+
+            // DETAIL row (yellow — breakup lines)
+            // Correct model: detail bkp% is % of MAIN item rate; bill amounts = (detailBkp/100) × MAIN bill amounts
+            var ba=r.qty*r.rate, cq=r.prevQ+r.thisQ;
+            var _detBkpFrac=(r.bkp||0)/100;
+            var _detMainBill={pa:0,ta:0,ca:0};
+            // Find parent MAIN row (detail bkp% is always % of main item rate)
+            for(var _dk=i-1;_dk>=0;_dk--){
+                if(rows[_dk].rowType==='group') break;
+                if(rows[_dk].rowType==='main'){ _detMainBill=getMainBillAmounts(_dk); break; }
+            }
+            var pa=Math.round(_detBkpFrac*_detMainBill.pa*100)/100;
+            var ta=Math.round(_detBkpFrac*_detMainBill.ta*100)/100;
+            var ca=pa+ta;
+            var lock=!editMode;
+            var _detParR=getParentRate(i,'detail');
+            var _detRateTip=r.bkp>0?'title="'+r.bkp+'% × ₹'+fmtD(_detParR)+' (Main Item Rate) = ₹'+fmtD(r.rate)+'"':'title="Type Rate directly OR enter % Breakup"';
+            var _detBkpTip='title="% of Main Item Rate (₹'+fmtD(_detParR)+'). Sum of all details under a section must equal that section\'s bkp%. Type % → Rate auto-fills."';
+            // BOQ Qty for detail rows: inherit from parent MAIN row (read-only)
+            var _detMainQty = 0;
+            for(var _dq=i-1;_dq>=0;_dq--){
+                if(rows[_dq].rowType==='group') break;
+                if(rows[_dq].rowType==='main'){ _detMainQty=rows[_dq].qty||0; break; }
+            }
+            var qtyCell = '<td class="na"></td>';  // BOQ Qty blank for detail rows per Excel format
+            return'<tr class="rd" data-i="'+i+'">'
+                +'<td></td>'
+                +'<td style="text-align:left"><input type="text" class="lft" value="'+esc(r.desc)+'" placeholder="Delivery of Kitchen Lower Cabinets…" '+(lock?'readonly style="cursor:not-allowed;opacity:.8"':'oninput="ri('+i+',\'desc\',this.value)" style=""')+'></td>'
+                +'<td><input type="text" value="'+esc(r.unit||'Nos.')+'" style="width:38px" '+(lock?'readonly style="cursor:not-allowed;opacity:.8"':'oninput="ri('+i+',\'unit\',this.value)"')+'></td>'
+                +qtyCell
+                +'<td><input id="f'+i+'_bkp" type="number" min="0" max="100" value="'+(r.bkp||'')+'" placeholder="%" '+(lock?'readonly style="cursor:not-allowed;opacity:.8"':'oninput="ri('+i+',\'bkp\',this.value)" '+_detBkpTip+' class="bkp-inp"')+'></td>'
+                +'<td><input id="f'+i+'_rate" type="number" value="'+r.rate+'" '+(lock?'readonly style="cursor:not-allowed;opacity:.8"':'oninput="ri('+i+',\'rate\',this.value)" '+_detRateTip+(r.bkp>0?' class="rate-auto"':''))+'></td>'
+                +'<td></td>'
+
+                +'<td>'+(lock?'<span style="display:block;text-align:center;padding:4px 6px;font-size:12px;color:var(--ink-mid)">'+fmtD(r.prevQ)+'</span>':'<input id="f'+i+'_prevQ" type="number" value="'+r.prevQ+'" oninput="ri('+i+',\'prevQ\',this.value)">')+'</td>'
+                +'<td>'+(lock?'<span style="display:block;text-align:center;padding:4px 6px;font-size:12px;color:var(--ink-mid)">'+fmtD(r.thisQ)+'</span>':'<input id="f'+i+'_thisQ" type="number" value="'+r.thisQ+'" oninput="ri('+i+',\'thisQ\',this.value)">')+'</td>'
+                +'<td class="na" id="f'+i+'_cq">'+fmtD(cq)+'</td>'
+                +'<td class="na" id="f'+i+'_pa">'+fmtD(pa)+'</td>'
+                +'<td class="ng" id="f'+i+'_ta">'+fmtD(ta)+'</td>'
+                +'<td class="na" id="f'+i+'_ca">'+fmtD(ca)+'</td>'
+                +'<td>'+(editMode?'<button class="btn-del" onclick="del('+i+')">✕</button>':'')+'</td></tr>';
+        }).join('');
+        calcGrand();
+    }
+
+    // ─── INLINE INPUT ─────────────────────────────────────────────────────────────
+    function ri(i,f,v){
+        var nf=['qty','rate','bkp','prevQ','thisQ'];
+        rows[i][f]=nf.includes(f)?parseFloat(v)||0:v;
+
+        if(f==='desc'&&rows[i].rowType==='group'){
+            var gc=0;for(var j=0;j<=i;j++){if(rows[j].rowType==='group')gc++;}
+            if(propTypes[gc-1])propTypes[gc-1].label=v;
+            renderChips();renderFilterBar();
+        }
+
+        var r=rows[i];
+
+        // ── RATE VALIDATION ──
+        // Section rate must not exceed main rate
+        // Detail rate must not exceed its parent section rate (or main rate if no section)
+        if(f==='rate'){
+            if(r.rowType==='section'){
+                var mainRate=0;
+                for(var k=i-1;k>=0;k--){
+                    if(rows[k].rowType==='group') break;
+                    if(rows[k].rowType==='main'){ mainRate=rows[k].rate||0; break; }
+                }
+                if(mainRate>0 && r.rate>mainRate){
+                    showRateAlert(r.rate, mainRate, 'Section rate cannot exceed Main Item rate');
+                    r.rate=mainRate; rows[i].rate=mainRate;
+                    setInp('f'+i+'_rate', mainRate);
+                }
+            }
+            // Detail rate is derived from section bkp% - no cap enforced
+        }
+
+        // ── bkp% ↔ rate bidirectional ─────────────────────────────────────────
+        if(r.rowType==='detail'||r.rowType==='section'){
+            var pr=getParentRate(i,r.rowType);
+            if(f==='bkp'&&pr>0){
+                r.rate=Math.round((r.bkp/100)*pr*100)/100;
+                setInp('f'+i+'_rate',r.rate);
+            } else if(f==='rate'&&pr>0&&r.rate>0){
+                r.bkp=Math.round((r.rate/pr)*10000)/100;
+                setInp('f'+i+'_bkp',r.bkp);
+            }
+            // Warn if sum of detail bkp% in a section exceeds 100%
+            if(r.rowType==='detail'&&(f==='bkp'||f==='rate')){
+                // Find parent section
+                var _secI=-1;
+                for(var _bi=i-1;_bi>=0;_bi--){
+                    if(rows[_bi].rowType==='group'||rows[_bi].rowType==='main') break;
+                    if(rows[_bi].rowType==='section'){_secI=_bi;break;}
+                }
+                if(_secI>=0){
+                    var _secTargetBkp=rows[_secI].bkp||100; // detail bkp% must sum to section's own bkp%
+                    var _sumBkp=0;
+                    for(var _di=_secI+1;_di<rows.length;_di++){
+                        if(rows[_di].rowType==='group'||rows[_di].rowType==='section'||rows[_di].rowType==='main') break;
+                        if(rows[_di].rowType==='detail') _sumBkp+=rows[_di].bkp||0;
+                    }
+                    if(_sumBkp>_secTargetBkp+0.001){
+                        var _prevSum=_sumBkp-(r.bkp||0);
+                        var _maxAllowed=Math.max(0,Math.round((_secTargetBkp-_prevSum)*100)/100);
+                        r.bkp=_maxAllowed; rows[i].bkp=_maxAllowed;
+                        var _pr2=getParentRate(i,'detail');
+                        if(_pr2>0){r.rate=Math.round((_maxAllowed/100)*_pr2*100)/100;rows[i].rate=r.rate;}
+                        var _inp=document.getElementById('f'+i+'_bkp');
+                        if(_inp){
+                            _inp.value=_maxAllowed;
+                            _inp.max=_maxAllowed;
+                            _inp.style.background='#ffe0e0';_inp.style.borderColor='#e74c3c';
+                            setTimeout(function(){_inp.style.background='';_inp.style.borderColor='';},1200);
+                        }
+                        setInp('f'+i+'_rate',rows[i].rate);
+                        showRateAlert(null,_secTargetBkp,'❌ Cannot exceed section limit of '+_secTargetBkp+'%. Max for this row: '+_maxAllowed+'%. Value reset to '+_maxAllowed+'%.');
+                    }
+                }
+            }
+        }
+
+        // ── When main rate changes → cascade to sections and details with bkp>0 ─
+        if(r.rowType==='main'&&f==='rate'){
+            for(var k=i+1;k<rows.length;k++){
+                var cr=rows[k]; if(cr.rowType==='group') break;
+                if(cr.bkp>0){
+                    var pr2=getParentRate(k,cr.rowType);
+                    if(pr2>0){cr.rate=Math.round((cr.bkp/100)*pr2*100)/100;setInp('f'+k+'_rate',cr.rate);}
+                    if(cr.rowType==='detail') updDetailCells(k);
+                    if(cr.rowType==='section'){
+                        // Update section bill cells (now based on % of main bill, which hasn't changed since main prevQ/thisQ unchanged)
+                        var _msb=getSectionBillAmounts(k);
+                        setCell('f'+k+'_pa',fmtD(_msb.pa));setCell('f'+k+'_ta',fmtD(_msb.ta));setCell('f'+k+'_ca',fmtD(_msb.ca));
+                        cascadeSectionToDetails(k);
+                        // Refresh detail bill cells under section
+                        for(var _md=k+1;_md<rows.length;_md++){
+                            if(rows[_md].rowType==='group'||rows[_md].rowType==='section'||rows[_md].rowType==='main') break;
+                            if(rows[_md].rowType==='detail') updDetailCells(_md);
+                        }
+                    }
+                }
+            }
+            calcGrand();return;
+        }
+        // -- When section rate/bkp changes -> update amount, bill cells, and detail bill cells
+        if(r.rowType==='section'&&(f==='rate'||f==='bkp')){
+            // Warn if sum of section bkp% under parent main exceeds 100%
+            var _mainI2=-1;
+            for(var _si2=i-1;_si2>=0;_si2--){if(rows[_si2].rowType==='group') break; if(rows[_si2].rowType==='main'){_mainI2=_si2;break;}}
+            if(_mainI2>=0){
+                var _sumSecBkp=0;
+                for(var _sk=_mainI2+1;_sk<rows.length;_sk++){
+                    if(rows[_sk].rowType==='group'||rows[_sk].rowType==='main') break;
+                    if(rows[_sk].rowType==='section') _sumSecBkp+=rows[_sk].bkp||0;
+                }
+                if(_sumSecBkp>100.001){
+                    var _prevSecSum=_sumSecBkp-(r.bkp||0);
+                    var _maxSecBkp=Math.max(0,Math.round((100-_prevSecSum)*100)/100);
+                    r.bkp=_maxSecBkp; rows[i].bkp=_maxSecBkp;
+                    var _mainRate3=getParentRate(i,'section');
+                    if(_mainRate3>0){r.rate=Math.round((_maxSecBkp/100)*_mainRate3*100)/100;rows[i].rate=r.rate;}
+                    var _sinp=document.getElementById('f'+i+'_bkp');
+                    if(_sinp){
+                        _sinp.value=_maxSecBkp;
+                        _sinp.max=_maxSecBkp;
+                        _sinp.style.background='#ffe0e0';_sinp.style.borderColor='#e74c3c';
+                        setTimeout(function(){_sinp.style.background='';_sinp.style.borderColor='';},1200);
+                    }
+                    setInp('f'+i+'_rate',rows[i].rate);
+                    showRateAlert(null,100,'❌ Section total would exceed 100%. Max for this section: '+_maxSecBkp+'%. Value reset to '+_maxSecBkp+'%.');
+                }
+            }
+            // Update section bill cells (% of main)
+            var _sb3=getSectionBillAmounts(i);
+            setCell('f'+i+'_pa',fmtD(_sb3.pa));setCell('f'+i+'_ta',fmtD(_sb3.ta));setCell('f'+i+'_ca',fmtD(_sb3.ca));
+            // Cascade rate to detail rows (for BOQ amount) and refresh their bill cells
+            cascadeSectionToDetails(i);
+            // Refresh detail bill cells under this section
+            for(var _si=i+1;_si<rows.length;_si++){
+                if(rows[_si].rowType==='group'||rows[_si].rowType==='section'||rows[_si].rowType==='main') break;
+                if(rows[_si].rowType==='detail') updDetailCells(_si);
+            }
+            calcGrand();return;
+        }
+
+        // ── Update current row's display cells ─────────────────────────────────
+        if(r.rowType==='detail') updDetailCells(i);
+        if(r.rowType==='main'){
+            setCell('f'+i+'_cq',fmtD(r.prevQ+r.thisQ));
+            var _mb2=getMainBillAmounts(i);
+            setCell('f'+i+'_pa',fmtD(_mb2.pa));setCell('f'+i+'_ta',fmtD(_mb2.ta));setCell('f'+i+'_ca',fmtD(_mb2.ca));
+            // Cascade: update all sections and details under this main
+            for(var _ci=i+1;_ci<rows.length;_ci++){
+                if(rows[_ci].rowType==='group'||rows[_ci].rowType==='main') break;
+                if(rows[_ci].rowType==='section'){
+                    var _sb2=getSectionBillAmounts(_ci);
+                    setCell('f'+_ci+'_pa',fmtD(_sb2.pa));setCell('f'+_ci+'_ta',fmtD(_sb2.ta));setCell('f'+_ci+'_ca',fmtD(_sb2.ca));
+                }
+                if(rows[_ci].rowType==='detail') updDetailCells(_ci);
+            }
+        }
+        calcGrand();
+    }
+
+    // ── RATE EXCEEDED ALERT ────────────────────────────────────────────────────
+    function showRateAlert(entered, maxRate, label){
+        // Remove any existing rate alert
+        var ex=document.getElementById('rateAlertBox');
+        if(ex) ex.remove();
+
+        var box=document.createElement('div');
+        box.id='rateAlertBox';
+        box.innerHTML=
+            '<div style="display:flex;align-items:flex-start;gap:12px;">'
+           +'<div style="font-size:22px;flex-shrink:0">⚠️</div>'
+           +'<div>'
+           +'<div style="font-weight:700;font-size:14px;margin-bottom:4px;color:#92260d">'+(label||'Rate Exceeds Limit!')+'</div>'
+           +'<div style="font-size:13px;color:#7a3520">Entered rate <strong>₹ '+fmtD(entered)+'</strong> is greater than the main item rate <strong>₹ '+fmtD(maxRate)+'</strong>.<br>Rate has been reset to <strong>₹ '+fmtD(maxRate)+'</strong>.</div>'
+           +'</div>'
+           +'<button onclick="this.parentElement.parentElement.remove()" style="margin-left:auto;background:none;border:none;font-size:18px;color:#92260d;cursor:pointer;flex-shrink:0;line-height:1">×</button>'
+           +'</div>';
+        Object.assign(box.style,{
+            position:'fixed', bottom:'24px', right:'24px',
+            background:'#fff5f0', border:'1.5px solid #f4a07a',
+            borderLeft:'4px solid #e05520',
+            borderRadius:'12px', padding:'14px 16px',
+            boxShadow:'0 8px 28px rgba(224,85,32,.25)',
+            zIndex:'9999', maxWidth:'360px', width:'calc(100vw - 48px)',
+            animation:'slideInAlert .3s ease'
+        });
+        document.body.appendChild(box);
+        // Alert stays until the user manually closes it (× button)
+    }
+
+    function updDetailCells(i){
+        var r=rows[i];
+        var ba=r.qty*r.rate,cq=r.prevQ+r.thisQ;
+        // Correct model: detail bkp% is % of MAIN item rate; bill amounts = bkp% × main bill amounts
+        var _bkpFrac=(r.bkp||0)/100;
+        var _mainBill={pa:0,ta:0,ca:0};
+        for(var _k=i-1;_k>=0;_k--){
+            if(rows[_k].rowType==='group') break;
+            if(rows[_k].rowType==='main'){ _mainBill=getMainBillAmounts(_k); break; }
+        }
+        var pa=Math.round(_bkpFrac*_mainBill.pa*100)/100;
+        var ta=Math.round(_bkpFrac*_mainBill.ta*100)/100;
+        var ca=pa+ta;
+        setCell('f'+i+'_cq',fmtD(cq));
+        setCell('f'+i+'_pa',fmtD(pa));setCell('f'+i+'_ta',fmtD(ta));setCell('f'+i+'_ca',fmtD(ca));
+    }
+    function setCell(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
+    function setInp(id,v){var el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v;}
+
+    // ─── ADD / DELETE ─────────────────────────────────────────────────────────────
+    function addRow(type){
+        var defs={
+            group:  {rowType:'group',  desc:'',unit:'',    qty:0,rate:0,bkp:0,prevQ:0,thisQ:0,_isNew:true},
+            main:   {rowType:'main',   desc:'',unit:'Nos.',qty:0,rate:0,bkp:0,prevQ:0,thisQ:0,_isNew:true},
+            section:{rowType:'section',desc:'',unit:'',qty:0,rate:0,bkp:0,prevQ:0,thisQ:0,_isNew:false},
+            detail: {rowType:'detail', desc:'',unit:'Nos.',qty:0,rate:0,bkp:0,prevQ:0,thisQ:0,_isNew:true}
+        };
+        var row=Object.assign({},defs[type]||defs.detail);
+        if(activeFlt!=='all'&&type!=='group'){
+            // Insert at end of current group
+            var inG=false,ins=rows.length;
+            for(var k=0;k<rows.length;k++){
+                if(rows[k].rowType==='group'){if(inG){ins=k;break;}if(rows[k].desc===activeFlt)inG=true;}
+            }
+            rows.splice(ins,0,row);
+        }else{
+            rows.push(row);
+            if(type==='group'){propTypes.push({label:''});renderChips();renderFilterBar();}
+        }
+        var wf=activeFlt;if(type!=='group')activeFlt=wf;
+        renderFilterBar();renderTable();
+        var trs=document.querySelectorAll('#abtbody tr[data-i]');
+        if(trs.length){var inp=trs[trs.length-1].querySelector('input');if(inp){inp.focus();inp.select();}}
+    }
+
+    function addInside(grpLabel,type){
+        var prev=activeFlt; activeFlt=grpLabel; addRow(type); activeFlt=grpLabel;
+        renderFilterBar();renderTable();
+    }
+
+    // Old group-level stage add (kept for backward compat, unused in UI)
+    function addInsideStage(grpLabel, stageName){
+        if(!stageName) return;
+        var prev=activeFlt; activeFlt=grpLabel; addRow('section'); activeFlt=grpLabel;
+        for(var k=rows.length-1;k>=0;k--){
+            if(rows[k].rowType==='section'&&!rows[k].desc){rows[k].desc=stageName;break;}
+        }
+        renderFilterBar();renderTable();
+    }
+
+    // Add a stage (section row) directly after a specific MAIN row and all its children
+    function addStageAfterMain(mainIdx, stageName){
+        if(!stageName) return;
+        // Find the insertion point: after all existing section/detail rows belonging to this main
+        var insertAt = mainIdx + 1;
+        for(var k = mainIdx+1; k < rows.length; k++){
+            var rt = rows[k].rowType;
+            if(rt === 'group' || rt === 'main') break;  // next main or new group — stop
+            insertAt = k + 1;  // section or detail under this main — skip past it
+        }
+        var newSection = {rowType:'section', desc:stageName, unit:'', qty:0, rate:0, bkp:0, prevQ:0, thisQ:0, _isNew:true};
+        rows.splice(insertAt, 0, newSection);
+        renderFilterBar(); renderTable();
+        // Focus the bkp input of the new section row
+        setTimeout(function(){
+            var trs = document.querySelectorAll('#abtbody tr[data-i]');
+            for(var t = 0; t < trs.length; t++){
+                if(parseInt(trs[t].getAttribute('data-i')) === insertAt){
+                    var inp = trs[t].querySelector('input[id$="_bkp"]');
+                    if(inp){ inp.focus(); inp.select(); }
+                    break;
+                }
+            }
+        }, 60);
+    }
+
+    function del(i){
+        if(rows[i]&&rows[i].rowType==='group'){
+            var gc=0;for(var j=0;j<i;j++){if(rows[j].rowType==='group')gc++;}
+            propTypes.splice(gc,1);renderChips();renderFilterBar();
+        }
+        rows.splice(i,1);renderTable();calcGrand();
+    }
+
+    // ─── INSERT ROW/SECTION AFTER POSITION i ─────────────────────────────────────
+    function insertAfter(i, type){
+        var defs={
+            section:{rowType:'section',desc:'',unit:'',qty:0,rate:0,bkp:0,prevQ:0,thisQ:0,_isNew:false},
+            detail: {rowType:'detail', desc:'',unit:'Nos.',qty:0,rate:0,bkp:0,prevQ:0,thisQ:0,_isNew:true},
+            main:   {rowType:'main',   desc:'',unit:'Nos.',qty:0,rate:0,bkp:0,prevQ:0,thisQ:0,_isNew:false}
+        };
+        var newRow=Object.assign({},defs[type]||defs.detail);
+        // If inserting a section, find the end of the current section's detail rows and insert after
+        var insertIdx=i+1;
+        if(type==='section'){
+            // Skip all detail rows belonging to this section
+            for(var k=i+1;k<rows.length;k++){
+                if(rows[k].rowType==='group'||rows[k].rowType==='section'||rows[k].rowType==='main') break;
+                insertIdx=k+1;
+            }
+        }
+        rows.splice(insertIdx,0,newRow);
+        if(type==='section'){ /* no propTypes change needed */ }
+        renderFilterBar();renderTable();
+        // Focus the first input of newly inserted row
+        setTimeout(function(){
+            var trs=document.querySelectorAll('#abtbody tr[data-i]');
+            for(var t=0;t<trs.length;t++){
+                if(parseInt(trs[t].getAttribute('data-i'))===insertIdx){
+                    var inp=trs[t].querySelector('input');
+                    if(inp){inp.focus();inp.select();}
+                    break;
+                }
+            }
+        },50);
+    }
+
+    // ─── INSERT DETAIL ROW AT END OF SECTION ─────────────────────────────────────
+    function insertAtSectionEnd(i){
+        // Find the last detail row belonging to this section
+        var insertIdx=i+1;
+        for(var k=i+1;k<rows.length;k++){
+            if(rows[k].rowType==='group'||rows[k].rowType==='section'||rows[k].rowType==='main') break;
+            insertIdx=k+1;
+        }
+        var newRow={rowType:'detail',desc:'',unit:'Nos.',qty:0,rate:0,bkp:0,prevQ:0,thisQ:0,_isNew:true};
+        rows.splice(insertIdx,0,newRow);
+        renderFilterBar();renderTable();
+        setTimeout(function(){
+            var trs=document.querySelectorAll('#abtbody tr[data-i]');
+            for(var t=0;t<trs.length;t++){
+                if(parseInt(trs[t].getAttribute('data-i'))===insertIdx){
+                    var inp=trs[t].querySelector('input');
+                    if(inp){inp.focus();inp.select();}
+                    break;
+                }
+            }
+        },50);
+    }
+
+    // ─── GRAND TOTAL (3 columns: Prev, This, Cumm) ───────────────────────────────
+    function calcGrand(){
+        // Excel model: grand total = sum of all MAIN rows' bill amounts
+        var prevTot=0, thisTot=0;
+        for(var _gi=0;_gi<rows.length;_gi++){
+            if(rows[_gi].rowType==='main'){
+                var _mb=getMainBillAmounts(_gi);
+                prevTot+=_mb.pa;
+                thisTot+=_mb.ta;
+            }
+        }
+        var cummTot=prevTot+thisTot;
+
+        var gstRaw=document.getElementById('g_gstr').value; var gr=(gstRaw!==''?parseFloat(gstRaw):0)/100;
+        var tdsRaw=document.getElementById('g_tdsr').value; var tr=(tdsRaw!==''?parseFloat(tdsRaw):0)/100;
+        var odP=parseFloat(document.getElementById('g_od_prev').value)||0;
+        var odT=parseFloat(document.getElementById('g_od_this').value)||0;
+        var odC=parseFloat(document.getElementById('g_od_cumm').value)||0;
+        var hdP=parseFloat(document.getElementById('g_hd_prev').value)||0;
+        var hdT=parseFloat(document.getElementById('g_hd_this').value)||0;
+        var hdC=parseFloat(document.getElementById('g_hd_cumm').value)||0;
+
+        // GST
+        var gstP=prevTot*gr, gstT=thisTot*gr, gstC=cummTot*gr;
+        // Bill Amount
+        var billP=prevTot+gstP, billT=thisTot+gstT, billC=cummTot+gstC;
+        // TDS
+        var tdsP=billP*tr, tdsT=billT*tr, tdsC=billC*tr;
+        // Total deduction
+        var tdedP=tdsP+odP+hdP, tdedT=tdsT+odT+hdT, tdedC=tdsC+odC+hdC;
+        // Balance
+        var balP=billP-tdedP, balT=billT-tdedT, balC=billC-tdedC;
+
+        function s(id,v){var el=document.getElementById(id);if(el)el.textContent='₹ '+fmtIN(v);}
+        s('g_prev',prevTot);s('g_this',thisTot);s('g_cumm',cummTot);
+        s('g_gst_prev',gstP);s('g_gst_this',gstT);s('g_gst_cumm',gstC);
+        s('g_bill_prev',billP);s('g_bill_this',billT);s('g_bill_cumm',billC);
+        s('g_tds_prev',tdsP);s('g_tds_this',tdsT);s('g_tds_cumm',tdsC);
+        s('g_totded_prev',tdedP);s('g_totded_this',tdedT);s('g_totded_cumm',tdedC);
+        s('g_bal_prev',balP);s('g_bal_this',balT);s('g_bal_cumm',balC);
+    }
+
+    // ─── SAVE ─────────────────────────────────────────────────────────────────────
+    async function saveAb(){
+        if(!curWO){toast('Please select a work order first',true);return;}
+
+        // ── Validate Bill No. (RA) is filled ─────────────────────────
+        var billNo = (document.getElementById('ab_billno').value||'').trim();
+        if(!billNo){
+            toast('Bill No. (RA) is mandatory. Please fill it before saving.',true);
+            var el=document.getElementById('ab_billno');
+            el.style.borderColor='#e74c3c';el.style.background='#fff5f5';
+            el.focus();
+            setTimeout(function(){el.style.borderColor='';el.style.background='';},3000);
+            return;
+        }
+
+        // ── Validate sections: must have a name AND (rate > 0 OR breakup > 0) ────
+        var badSections=[];
+        for(var vi=0;vi<rows.length;vi++){
+            var r=rows[vi];
+            if(r.rowType==='section'){
+                if(!r.desc||r.desc.trim()===''){
+                    badSections.push('Section #'+(vi+1)+': name is empty');
+                } else if((!r.rate||r.rate===0) && (!r.bkp||r.bkp===0)){
+                    badSections.push('"'+r.desc+'" — Rate and % Breakup are both 0. Please fill at least one.');
+                }
+            }
+        }
+        if(badSections.length>0){
+            toast('⚠ Section(s) incomplete:\n'+badSections.join('\n'),true);
+            return;
+        }
+
+        // ── Validate detail rows: must have description AND (rate > 0 OR breakup > 0) ──
+        var badDetails=[];
+        for(var di=0;di<rows.length;di++){
+            var dr=rows[di];
+            if(dr.rowType==='detail'){
+                if(!dr.desc||dr.desc.trim()===''){
+                    badDetails.push('Row #'+(di+1)+': description is empty');
+                } else if((!dr.rate||dr.rate===0) && (!dr.bkp||dr.bkp===0)){
+                    badDetails.push('"'+dr.desc.substring(0,35)+'…" — Rate and % Breakup are both 0.');
+                }
+            }
+        }
+        if(badDetails.length>0){
+            toast('⚠ Detail row(s) incomplete:\n'+badDetails.join('\n'),true);
+            return;
+        }
+
+        // ── Validate detail breakup% totals vs parent section breakup% ──────────
+        for(var bi=0;bi<rows.length;bi++){
+            if(rows[bi].rowType!=='section') continue;
+            var secBkp  = rows[bi].bkp||0;
+            var secName = rows[bi].desc||'(section)';
+            if(secBkp<=0) continue; // will be caught by section validation above
+
+            var detTotal=0;
+            for(var bj=bi+1;bj<rows.length;bj++){
+                if(rows[bj].rowType==='section'||rows[bj].rowType==='main'||rows[bj].rowType==='group') break;
+                if(rows[bj].rowType==='detail'){
+                    var dBkp=rows[bj].bkp||0;
+                    // Single detail row must not exceed section breakup%
+                    if(dBkp>secBkp+0.001){
+                        toast('⚠ In section "'+secName+'": detail row "'+
+                            (rows[bj].desc||'').substring(0,30)+'…" has breakup '+dBkp+
+                            '% which exceeds the section\'s own breakup '+secBkp+'%.',true);
+                        return;
+                    }
+                    detTotal+=dBkp;
+                }
+            }
+            // Sum of all details must not exceed section breakup%
+            if(detTotal>secBkp+0.001){
+                toast('⚠ In section "'+secName+'": detail rows sum to '+
+                    Math.round(detTotal*100)/100+'% but section breakup is only '+secBkp+
+                    '%. Detail total must not exceed the section breakup%.',true);
+                return;
+            }
+        }
+        for(var si=0;si<rows.length;si++){
+            if(rows[si].rowType==='section'){
+                var sName=rows[si].desc||'(unnamed)';
+                var hasDet=false;
+                for(var sj=si+1;sj<rows.length;sj++){
+                    if(rows[sj].rowType==='section'||rows[sj].rowType==='main'||rows[sj].rowType==='group') break;
+                    if(rows[sj].rowType==='detail'){hasDet=true;break;}
+                }
+                if(!hasDet){
+                    toast('⚠ Section "'+sName+'" has no detail rows. Add at least one row inside it, or remove the section.',true);
+                    return;
+                }
+            }
+        }
+
+        var btn=document.querySelector('[onclick="saveAb()"]');
+        btn.textContent='Saving…';btn.disabled=true;
+        var payload={
+            workOrderId:curWO.id,
+            rows:rows.map(function(r,i){return{
+                rowType:r.rowType, sortOrder:i, description:r.desc||'',
+                unit:r.unit||'', qty:r.qty||0, breakupPercent:r.bkp||0,
+                rate:r.rate||0, prevBillQty:r.prevQ||0, thisBillQty:r.thisQ||0
+            };})
+        };
+        try{
+            var res=await fetch('/WorkOrder/SaveAbstractRows',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+            if(!res.ok){var err=await res.text();toast('Save failed: '+err,true);}
+            else{
+                toast('Saved '+rows.length+' rows for '+curWO.workOrderNo);
+                savedOnce=true; editMode=false;   // ← lock after save
+                rowsBackup=null;
+                renderTable(); calcGrand();
+                refreshBtns();
+                lockGrandTable();
+            }
+        }catch(e){toast('Network error: '+e.message,true);}
+        btn.textContent='💾 Save Abstract';btn.disabled=false;
+    }
+
+
+    function lockGrandTable(){
+        ['g_gstr','g_tdsr','g_od_prev','g_od_this','g_od_cumm','g_hd_prev','g_hd_this','g_hd_cumm'].forEach(function(id){
+            var el=document.getElementById(id);
+            if(el){el.setAttribute('readonly','readonly');el.style.pointerEvents='none';}
+        });
+    }
+    function unlockGrandTable(){
+        ['g_gstr','g_tdsr','g_od_prev','g_od_this','g_od_cumm','g_hd_prev','g_hd_this','g_hd_cumm'].forEach(function(id){
+            var el=document.getElementById(id);
+            if(el){el.removeAttribute('readonly');el.style.pointerEvents='';}
+        });
+    }
+
+    var rowsBackup = null;
+    function enableEdit(){
+        rowsBackup = JSON.parse(JSON.stringify(rows));
+        editMode=true;
+        renderTable();
+        refreshBtns();
+        unlockGrandTable();
+    }
+    function cancelEdit(){
+        if(rowsBackup !== null){
+            rows = JSON.parse(JSON.stringify(rowsBackup));
+            rowsBackup = null;
+        }
+        editMode=true;
+        renderTable();calcGrand();
+        refreshBtns();
+        // Stay in edit mode — just revert data, don't lock
+    }
+
+    // ─── EXCEL PASTE SUPPORT ──────────────────────────────────────────────────────
+    // Paste from Excel into any detail-row input → fills downward across rows.
+    // DESC field: pastes text descriptions, auto-creates new rows if needed.
+    // NUMERIC fields (prevQ, thisQ, qty, bkp, rate): fills numbers downward.
+    // Two-column paste into prevQ fills prevQ + thisQ together.
+    document.addEventListener('paste', function(e){
+        if(!editMode) return;
+        var active = document.activeElement;
+        if(!active) return;
+
+        var id = active.id || '';
+        // Match numeric fields by id
+        var numMatch = id.match(/^f(\d+)_(prevQ|thisQ|qty|bkp|rate)$/);
+        // Match desc fields: they don't have an id, so check by class + data-i on parent tr
+        var isDescInput = !numMatch && active.classList.contains('lft');
+        var descRowIdx = -1;
+        if(isDescInput){
+            var tr = active.closest('tr[data-i]');
+            if(tr) descRowIdx = parseInt(tr.getAttribute('data-i'));
+        }
+
+        if(!numMatch && descRowIdx < 0) return; // not a patchable field
+
+        var text = (e.clipboardData || window.clipboardData).getData('text');
+        if(!text) return;
+
+        var lines = text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').trimEnd().split('\n');
+        // Allow single-line paste for desc (in case only 1 row, still fill it)
+        if(!numMatch && lines.length <= 1 && !lines[0].includes('\t')) return;
+        if(numMatch && lines.length <= 1 && !lines[0].includes('\t')) return;
+
+        e.preventDefault();
+
+        // ── DESC PASTE ────────────────────────────────────────────────────────────
+        if(isDescInput && descRowIdx >= 0){
+            var startRow = descRowIdx;
+            var parentRow = rows[startRow];
+            if(!parentRow || parentRow.rowType === 'group') return;
+
+            // Find which section this row belongs to (to insert new detail rows in right place)
+            var sectionAnchor = startRow;
+            for(var s = startRow - 1; s >= 0; s--){
+                if(rows[s].rowType === 'section' || rows[s].rowType === 'main' || rows[s].rowType === 'group'){ sectionAnchor = s; break; }
+            }
+
+            // Collect existing detail rows from startRow onwards in same group
+            var detailIdxs = [];
+            for(var k = startRow; k < rows.length; k++){
+                if(rows[k].rowType === 'detail') detailIdxs.push(k);
+                else if(rows[k].rowType === 'group') break;
+            }
+
+            var filled = 0;
+            lines.forEach(function(line, li){
+                var desc = line.split('\t')[0].trim();
+                if(!desc) return;
+                if(li < detailIdxs.length){
+                    // Fill existing row
+                    rows[detailIdxs[li]].desc = desc;
+                } else {
+                    // Auto-create a new detail row at end
+                    var insertAt = (detailIdxs.length > 0 ? detailIdxs[detailIdxs.length-1] : sectionAnchor) + 1 + (li - detailIdxs.length);
+                    var newRow = {rowType:'detail',desc:desc,unit:'Nos.',qty:0,rate:0,bkp:0,prevQ:0,thisQ:0,_isNew:true};
+                    // Find correct insert position (after last known detail in this group)
+                    var ins = detailIdxs.length > 0 ? detailIdxs[detailIdxs.length-1]+1 : sectionAnchor+1;
+                    rows.splice(ins, 0, newRow);
+                    // Re-collect detail indexes after splice
+                    detailIdxs = [];
+                    for(var k2 = startRow; k2 < rows.length; k2++){
+                        if(rows[k2].rowType === 'detail') detailIdxs.push(k2);
+                        else if(rows[k2].rowType === 'group') break;
+                    }
+                }
+                filled++;
+            });
+
+            renderTable(); calcGrand();
+            toast('Pasted ' + filled + ' descriptions ✓');
+            return;
+        }
+
+        // ── NUMERIC PASTE ─────────────────────────────────────────────────────────
+        var startIdx  = parseInt(numMatch[1]);
+        var startField = numMatch[2];
+
+        var detailIdxs = [];
+        for(var k = startIdx; k < rows.length; k++){
+            if(rows[k].rowType === 'detail') detailIdxs.push(k);
+            else if(rows[k].rowType === 'group') break;
+        }
+
+        lines.forEach(function(line, li){
+            var cols = line.split('\t');
+            var rowIdx = detailIdxs[li];
+            if(rowIdx === undefined) return;
+
+            var v1 = parseFloat(cols[0].trim().replace(/,/g,'')) || 0;
+            rows[rowIdx][startField] = v1;
+
+            if(cols.length >= 2){
+                var nextField = startField === 'prevQ' ? 'thisQ' : null;
+                if(nextField){
+                    var v2 = parseFloat(cols[1].trim().replace(/,/g,'')) || 0;
+                    rows[rowIdx][nextField] = v2;
+                }
+            }
+        });
+
+        renderTable(); calcGrand();
+        toast('Pasted ' + Math.min(lines.length, detailIdxs.length) + ' rows ✓');
+    });
+    function mkBadge(desc){
+        var d=(desc||'').toLowerCase();
+        if(d.includes('studio'))return'<span class="prop-badge bs">S</span>';
+        if(d.includes('1.5'))   return'<span class="prop-badge bb">1.5</span>';
+        if(d.includes('2bhk')||d.includes('2 bhk'))return'<span class="prop-badge bg">2</span>';
+        return'<span class="prop-badge bx">⊞</span>';
+    }
+    // fmtD — format decimal with 2 places, Indian number format
+    function fmtD(n){return parseFloat(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+    function fmtINR(n){return parseFloat(n||0).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:0});}
+    function fmtIN(n){return parseFloat(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function toast(msg,err){
+        var t=document.createElement('div');
+        t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:'+(err?'#c0392b':'#0f1e2e')+';color:#fff;padding:10px 24px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.3);';
+        t.innerHTML=(err?'⚠ ':'<span style="color:var(--accent)">✓</span> ')+esc(msg);
+        document.body.appendChild(t);
+        setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(function(){t.remove();},400);},3000);
+    }
+
+    // ── BOQ QTY click-to-fill ──────────────────────────────────────────────────
+    function editBoqQty(i, td) {
+        td.classList.remove('qty-blank');
+        td.onclick = null;
+        td.innerHTML = '<input type="number" id="f'+i+'_qty" style="width:100%;border:1px solid var(--accent);border-radius:3px;padding:2px 4px;font-size:11px;text-align:center;background:#fffdf8" '
+            + 'oninput="ri('+i+',\'qty\',this.value)" '
+            + 'onblur="if(!this.value||parseFloat(this.value)===0){rows['+i+'].qty=0;renderRows();}" '
+            + 'autofocus>';
+        var inp = td.querySelector('input');
+        if (inp) inp.focus();
+    }
+
+    // ── SYNC FROM WORK ORDER ───────────────────────────────────────────────────
+    // Fetches the current WO items from server, merges with existing abstract:
+    //   • Items deleted from the WO  → removed from abstract (with their stages/breakups)
+    //   • Items added to the WO      → added as new main rows
+    //   • Existing items             → kept with their stages/breakups intact
+    async function syncFromWO(){
+        if(!curWO){ toast('No work order selected.',true); return; }
+        if(!confirm('Sync abstract with the current Work Order?\n\n✅ New WO items will be added\n🗑 Deleted WO items (and their stages/breakups) will be removed\n✔ Existing items keep their stages and breakup rows\n\nYou can review changes before saving.')) return;
+
+        var btn=document.getElementById('btn-sync');
+        btn.textContent='⏳ Syncing…'; btn.disabled=true;
+        try{
+            var r=await fetch('/WorkOrder/GetSyncedAbstractRows?workOrderId='+curWO.id);
+            if(!r.ok){ toast('Sync failed: '+(await r.text()),true); return; }
+            var d=await r.json();
+            rows=d.map(function(row){ return{
+                rowType: row.rowType||'detail',
+                desc:    row.description||'',
+                unit:    row.unit||'',
+                qty:     parseFloat(row.qty)||0,
+                rate:    parseFloat(row.rate)||0,
+                bkp:     parseFloat(row.breakupPercent)||0,
+                prevQ:   parseFloat(row.prevBillQty)||0,
+                thisQ:   parseFloat(row.thisBillQty)||0
+            };});
+            // Rebuild propTypes list from group rows
+            propTypes=[];
+            rows.forEach(function(row){ if(row.rowType==='group'&&row.desc) propTypes.push({label:row.desc}); });
+            activeFlt='all';
+            renderChips(); renderFilterBar(); renderTable(); calcGrand();
+            toast('Synced with Work Order — review changes and click Save Abstract.');
+        }catch(e){ toast('Sync error: '+e.message,true); }
+        btn.textContent='🔄 Sync from WO'; btn.disabled=false;
+    }
+</script>

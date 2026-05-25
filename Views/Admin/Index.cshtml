@@ -1,0 +1,1358 @@
+@using RABillProject.Models
+@{
+    ViewData["Title"] = "Authorization";
+    var users = ViewBag.Users as List<User> ?? new();
+    var permissions = ViewBag.Permissions as List<UserPermission> ?? new();
+    var workOrders = ViewBag.WorkOrders as List<WorkOrder> ?? new();
+    var companyName = ViewBag.CompanyName as string ?? "—";
+    int myId = Context.Session.GetInt32("UserId") ?? 0;
+    var globalPerms = permissions.ToDictionary(p => $"{p.UserId}_{p.Module}");
+    var normalUsers = users.Where(u => u.Role != "Admin").ToList();
+}
+
+<style>
+    /* ── RESET ── */
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* ── TOKENS ── */
+    :root {
+        --ink: #0d1117;
+        --ink-2: #3d4a5c;
+        --ink-3: #8896aa;
+        --surface: #f4f6f9;
+        --surface-2: #eaecf0;
+        --white: #ffffff;
+        --bdr: rgba(0,0,0,.09);
+        --bdr-2: rgba(0,0,0,.14);
+        --blue: #1a73e8;
+        --blue-bg: #e8f0fe;
+        --blue-tx: #1558b0;
+        --green: #137333;
+        --green-bg: #e6f4ea;
+        --green-tx: #137333;
+        --amber: #b45309;
+        --amber-bg: #fef3c7;
+        --amber-tx: #92400e;
+        --red: #c5221f;
+        --red-bg: #fce8e6;
+        --red-tx: #a50e0e;
+        --purple: #6d28d9;
+        --purple-bg: #ede9fe;
+        --purple-tx: #4c1d95;
+        --r-sm: 6px;
+        --r-md: 10px;
+        --r-lg: 14px;
+        --sh-sm: 0 1px 3px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.06);
+        --sh-md: 0 4px 14px rgba(0,0,0,.10), 0 2px 4px rgba(0,0,0,.06);
+    }
+
+    /* ── PAGE WRAP ── */
+    .az {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 24px 20px 56px;
+        font-family: 'Google Sans','Segoe UI',system-ui,sans-serif;
+        color: var(--ink);
+        font-size: 14px;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--white);
+        border: 1px solid var(--bdr);
+        border-radius: var(--r-lg);
+        padding: 15px 22px;
+        margin-bottom: 20px;
+        box-shadow: var(--sh-sm);
+    }
+
+    .topbar-logo {
+        width: 42px;
+        height: 42px;
+        border-radius: var(--r-md);
+        background: var(--blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .topbar-title {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -.3px;
+    }
+
+    .topbar-sub {
+        font-size: 12px;
+        color: var(--ink-3);
+        margin-top: 1px;
+    }
+
+    .btn-back {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background: var(--surface);
+        border: 1px solid var(--bdr-2);
+        border-radius: var(--r-sm);
+        color: var(--ink-2) !important;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: background .15s;
+    }
+
+        .btn-back:hover {
+            background: var(--surface-2);
+        }
+
+    /* ── ALERTS ── */
+    .al-ok {
+        background: var(--green-bg);
+        border: 1px solid #b7dfc0;
+        color: var(--green-tx);
+        border-radius: var(--r-md);
+        padding: 11px 16px;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .al-err {
+        background: var(--red-bg);
+        border: 1px solid #f5c6c4;
+        color: var(--red-tx);
+        border-radius: var(--r-md);
+        padding: 11px 16px;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    /* ── TWO-COLUMN LAYOUT ── */
+    .az-layout {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    @@media(max-width:860px) {
+        .az-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* ── LEFT SIDEBAR: USER LIST ── */
+    .user-panel {
+        background: var(--white);
+        border: 1px solid var(--bdr);
+        border-radius: var(--r-lg);
+        box-shadow: var(--sh-sm);
+        overflow: hidden;
+        position: sticky;
+        top: 20px;
+    }
+
+    .user-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--bdr);
+        background: var(--surface);
+    }
+
+        .user-panel-head h3 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .user-panel-head h3 i {
+                color: var(--blue);
+            }
+
+    .btn-add-sm {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 13px;
+        background: var(--blue);
+        color: #fff !important;
+        border: none;
+        border-radius: var(--r-sm);
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: background .15s;
+    }
+
+        .btn-add-sm:hover {
+            background: var(--blue-tx);
+        }
+
+    /* User list items */
+    .user-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 16px;
+        cursor: pointer;
+        border-bottom: 1px solid var(--bdr);
+        transition: background .15s;
+        position: relative;
+    }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-item:hover {
+            background: #f5f8ff;
+        }
+
+        .user-item.active {
+            background: var(--blue-bg);
+            border-left: 3px solid var(--blue);
+        }
+
+            .user-item.active .ui-name {
+                color: var(--blue-tx);
+            }
+
+    .ui-av {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+        .ui-av.admin-av {
+            background: #fce8e6;
+            color: var(--red-tx);
+        }
+
+        .ui-av.user-av {
+            background: var(--blue-bg);
+            color: var(--blue-tx);
+        }
+
+    .ui-name {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    .ui-role {
+        font-size: 11px;
+        color: var(--ink-3);
+    }
+
+    .ui-badge {
+        margin-left: auto;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 20px;
+    }
+
+    .ub-admin {
+        background: #fce8e6;
+        color: var(--red-tx);
+    }
+
+    .ub-you {
+        background: var(--amber-bg);
+        color: var(--amber-tx);
+    }
+
+    .ui-access-dot {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    /* ── RIGHT PANEL: USER AUTHORIZATION DETAIL ── */
+    .auth-detail {
+        background: var(--white);
+        border: 1px solid var(--bdr);
+        border-radius: var(--r-lg);
+        box-shadow: var(--sh-sm);
+        overflow: hidden;
+        min-height: 500px;
+    }
+
+    /* User identity bar (top of detail panel) */
+    .user-id-bar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 22px;
+        background: linear-gradient(135deg,#1a73e8,#1558b0);
+        color: #fff;
+    }
+
+    .uid-av {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .uid-name {
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .uid-role {
+        font-size: 12px;
+        color: rgba(255,255,255,.65);
+        margin-top: 2px;
+    }
+
+    .uid-access-summary {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .uid-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        background: rgba(255,255,255,.15);
+        border: 1px solid rgba(255,255,255,.25);
+        color: #fff;
+    }
+
+    /* ── TABS INSIDE DETAIL ── */
+    .detail-tabs {
+        display: flex;
+        border-bottom: 1px solid var(--bdr);
+        background: var(--surface);
+    }
+
+    .detail-tab {
+        padding: 11px 20px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink-3);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: all .18s;
+    }
+
+        .detail-tab:hover {
+            color: var(--ink-2);
+        }
+
+        .detail-tab.active {
+            color: var(--blue);
+            border-bottom-color: var(--blue);
+            background: var(--white);
+        }
+
+    /* ── PROJECT PERMISSION TABLE ── */
+    .proj-section {
+        padding: 0;
+    }
+
+    .proj-head-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 22px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--bdr);
+    }
+
+        .proj-head-row h4 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .proj-head-row .proj-count {
+            font-size: 11px;
+            color: var(--ink-3);
+            margin-left: auto;
+        }
+
+    /* Per-project row */
+    .proj-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 22px;
+        border-bottom: 1px solid var(--bdr);
+        transition: background .15s;
+    }
+
+        .proj-row:last-child {
+            border-bottom: none;
+        }
+
+        .proj-row:hover {
+            background: #f8fbff;
+        }
+
+    .proj-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--r-md);
+        background: var(--blue-bg);
+        color: var(--blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .proj-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .proj-name {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .proj-sub {
+        font-size: 11px;
+        color: var(--ink-3);
+        margin-top: 1px;
+    }
+
+    /* Module permission pills per project */
+    .proj-mods {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        flex: 2;
+    }
+
+    .mod-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        border: 1px solid;
+        transition: all .15s;
+    }
+
+    .mp-none {
+        background: #f3f4f6;
+        color: #9ca3af;
+        border-color: #e5e7eb;
+    }
+
+    .mp-view {
+        background: var(--blue-bg);
+        color: var(--blue-tx);
+        border-color: #b3d0f7;
+    }
+
+    .mp-edit {
+        background: var(--green-bg);
+        color: var(--green-tx);
+        border-color: #b7dfc0;
+    }
+
+    .mp-full {
+        background: #e0f2fe;
+        color: #0369a1;
+        border-color: #7dd3fc;
+    }
+
+    /* V/E/D toggles */
+    .perm-toggles {
+        display: flex;
+        gap: 4px;
+        margin-left: auto;
+    }
+
+    .perm-chk {
+        display: none;
+    }
+
+    .perm-lbl {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 28px;
+        border-radius: var(--r-sm);
+        border: 1.5px solid var(--bdr-2);
+        background: var(--white);
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--ink-3);
+        cursor: pointer;
+        transition: all .17s;
+        user-select: none;
+    }
+
+        .perm-lbl:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+            background: var(--blue-bg);
+        }
+
+    .perm-chk.pv:checked + .perm-lbl {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #fff;
+        box-shadow: 0 2px 6px rgba(26,115,232,.3);
+    }
+
+    .perm-chk.pe:checked + .perm-lbl {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+        box-shadow: 0 2px 6px rgba(19,115,51,.3);
+    }
+
+    .perm-chk.pd:checked + .perm-lbl {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+        box-shadow: 0 2px 6px rgba(197,34,31,.25);
+    }
+
+    /* save spinner */
+    .spin-wrap {
+        display: none;
+        align-items: center;
+        gap: 4px;
+        color: var(--blue);
+        font-size: 11px;
+    }
+
+        .spin-wrap.show {
+            display: inline-flex;
+        }
+
+    .spin {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid rgba(26,115,232,.2);
+        border-top-color: var(--blue);
+        animation: spin .7s linear infinite;
+    }
+
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Grant/Revoke row buttons */
+    .proj-quick {
+        display: flex;
+        gap: 6px;
+    }
+
+    .btn-ga {
+        padding: 4px 12px;
+        background: var(--green-bg);
+        color: var(--green-tx);
+        border: 1px solid #b7dfc0;
+        border-radius: var(--r-sm);
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all .15s;
+    }
+
+        .btn-ga:hover {
+            background: #c6e8cc;
+        }
+
+    .btn-ra {
+        padding: 4px 12px;
+        background: var(--red-bg);
+        color: var(--red-tx);
+        border: 1px solid #fca5a5;
+        border-radius: var(--r-sm);
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all .15s;
+    }
+
+        .btn-ra:hover {
+            background: #fbd5d2;
+        }
+
+    /* ── GLOBAL PERMS TAB ── */
+    .global-grid {
+        padding: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(200px,1fr));
+        gap: 14px;
+    }
+
+    .global-mod-card {
+        background: var(--surface);
+        border: 1px solid var(--bdr);
+        border-radius: var(--r-md);
+        padding: 14px 16px;
+    }
+
+    .gmc-icon {
+        font-size: 22px;
+        margin-bottom: 8px;
+    }
+
+    .gmc-name {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 10px;
+    }
+
+    .gmc-toggles {
+        display: flex;
+        gap: 5px;
+    }
+
+    /* ── EMPTY / LOADING ── */
+    .az-empty {
+        padding: 52px 20px;
+        text-align: center;
+        color: var(--ink-3);
+    }
+
+        .az-empty i {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .az-empty p {
+            font-size: 13px;
+        }
+
+    .az-loading {
+        padding: 40px;
+        text-align: center;
+        color: var(--ink-3);
+        font-size: 13px;
+    }
+
+    /* ── ADMIN INDICATOR ── */
+    .admin-shield {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 22px;
+        background: #fff8f5;
+        border: 1px solid #fcd5c0;
+        border-radius: var(--r-md);
+        margin: 20px;
+        font-size: 13px;
+        color: var(--amber-tx);
+    }
+
+    /* ── STATUS BADGE ── */
+    .s-full {
+        background: var(--green-bg);
+        color: var(--green-tx);
+        border: 1px solid #b7dfc0;
+    }
+
+    .s-partial {
+        background: var(--amber-bg);
+        color: var(--amber-tx);
+        border: 1px solid #fcd34d;
+    }
+
+    .s-none {
+        background: var(--red-bg);
+        color: var(--red-tx);
+        border: 1px solid #fca5a5;
+    }
+
+    .sum-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 13px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    /* ── LEGEND ── */
+    .az-legend {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        padding: 11px 22px;
+        border-top: 1px solid var(--bdr);
+        background: var(--surface);
+        font-size: 11px;
+        color: var(--ink-3);
+    }
+
+    .leg-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 4px;
+    }
+
+    /* ── USER MANAGEMENT TAB INSIDE DETAIL ── */
+    .user-mgmt-form {
+        padding: 20px;
+    }
+
+    .del-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 7px 14px;
+        background: var(--white);
+        color: var(--red-tx);
+        border: 1px solid #f5c6c4;
+        border-radius: var(--r-sm);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .15s;
+    }
+
+        .del-btn:hover {
+            background: var(--red-bg);
+        }
+</style>
+
+<div class="az">
+
+    <!-- ══ TOPBAR ═══════════════════════════════════════════════════════════ -->
+    <div class="topbar">
+        <div class="topbar-logo"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+            <div class="topbar-title">Authorization Management</div>
+            <div class="topbar-sub">@companyName · Logged in as Admin</div>
+        </div>
+        <a href="/Admin/Signup" class="btn-add-sm ms-auto me-2">
+            <i class="bi bi-person-plus-fill"></i> Add User
+        </a>
+        <a href="/" class="btn-back"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="al-ok"><i class="bi bi-check-circle-fill"></i> @TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="al-err"><i class="bi bi-exclamation-circle-fill"></i> @TempData["Error"]</div>
+    }
+
+    <!-- ══ TWO-COLUMN LAYOUT ════════════════════════════════════════════════ -->
+    <div class="az-layout">
+
+        <!-- ─── LEFT: USER LIST ──────────────────────────────────────────── -->
+        <div class="user-panel">
+            <div class="user-panel-head">
+                <h3><i class="bi bi-people-fill"></i> Users</h3>
+                <a href="/Admin/Signup" class="btn-add-sm">
+                    <i class="bi bi-person-plus-fill"></i> Add
+                </a>
+            </div>
+
+            @foreach (var user in users)
+            {
+                var isAdmin = user.Role == "Admin";
+                var isMe = user.Id == myId;
+                <div class="user-item @(isAdmin ? "" : "")" id="ui_@user.Id"
+                     onclick="selectUser(@user.Id, '@user.Username', '@user.Role')">
+                    <span class="ui-av @(isAdmin ? "admin-av" : "user-av")">
+                        @user.Username.Substring(0, 1).ToUpper()
+                    </span>
+                    <div>
+                        <div class="ui-name">@user.Username</div>
+                        <div class="ui-role">@(isAdmin ? "Administrator" : user.Role)</div>
+                    </div>
+                    @if (isMe)
+                    {
+                        <span class="ui-badge ub-you">YOU</span>
+                    }
+                    else if (isAdmin)
+                    {
+
+                        <span class="ui-badge ub-admin">Admin</span>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- ─── RIGHT: AUTHORIZATION DETAIL ─────────────────────────────── -->
+        <div class="auth-detail" id="authDetail">
+
+            <!-- Default empty state -->
+            <div class="az-empty" id="emptyState">
+                <i class="bi bi-person-bounding-box"></i>
+                <p style="font-size:15px;font-weight:600;color:var(--ink-2);margin-bottom:6px">
+                    Select a User
+                </p>
+                <p>Click any user on the left to view and manage their authorization</p>
+            </div>
+
+        </div><!-- /auth-detail -->
+
+    </div><!-- /az-layout -->
+
+</div><!-- /az -->
+@Html.AntiForgeryToken()
+
+<script>
+    /* ── GLOBALS ─────────────────────────────────────────────────────────────── */
+    var _csrf = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+    var _allWOs = [];
+    try {
+        _allWOs = @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(
+                                (ViewBag.WorkOrders as List<RABillProject.Models.WorkOrder> ?? new List<RABillProject.Models.WorkOrder>())
+                                .Select(w => new { id = w.Id, woNo = w.WorkOrderNo ?? "", client = w.Client ?? "", project = w.Project ?? "" })
+                                .ToList()
+                        )
+                );
+    } catch(e) { _allWOs = []; }
+
+    // All non-admin permissions already loaded from DB (for global modules)
+    var _allGlobalPerms = {};
+    try {
+        var rawPerms = @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(
+                                (ViewBag.Permissions as List<RABillProject.Models.UserPermission> ?? new())
+                                .Select(p => new { p.UserId, p.Module, p.CanView, p.CanEdit, p.CanDelete })
+                                .ToList()
+                        )
+                );
+        rawPerms.forEach(function(p) {
+            if (!_allGlobalPerms[p.userId]) _allGlobalPerms[p.userId] = {};
+            _allGlobalPerms[p.userId][p.module] = { canView: p.canView, canEdit: p.canEdit, canDelete: p.canDelete };
+        });
+    } catch(e) {}
+
+    var _raBillModules = ['WorkOrder', 'Abstract', 'PropertyWorkStatus'];
+    var _modCfg = {
+        'WorkOrder':          { label:'Work Order',          icon:'bi-file-earmark-ruled', color:'#1a73e8', bg:'#e8f0fe', desc:'RA Bills & Work Orders'   },
+        'Abstract':           { label:'Abstract',            icon:'bi-table',              color:'#137333', bg:'#e6f4ea', desc:'Financial Abstracts'       },
+        'PropertyWorkStatus': { label:'Property Work Status',icon:'bi-building-check',     color:'#b45309', bg:'#fef3c7', desc:'Site Inspection Status'    },
+        'Inspection':         { label:'Inspection',          icon:'bi-clipboard-check',    color:'#6d28d9', bg:'#ede9fe', desc:'Field Inspections'         },
+        'Job':                { label:'Job / Task',          icon:'bi-briefcase',          color:'#0369a1', bg:'#e0f2fe', desc:'Job Assignments'           },
+        'Dashboard':          { label:'Dashboard',           icon:'bi-speedometer2',       color:'#1a73e8', bg:'#e8f0fe', desc:'Analytics Dashboard'       },
+        'Master':             { label:'Master Data',         icon:'bi-database-gear',      color:'#137333', bg:'#e6f4ea', desc:'Master Configuration'      }
+    };
+    var _globalModules = ['Dashboard', 'Master'];
+
+    var _curUserId   = null;
+    var _curUsername = '';
+    var _curRole     = '';
+    var _curTab      = 'projects';
+
+    /* ── SELECT USER ─────────────────────────────────────────────────────────── */
+    function selectUser(userId, username, role) {
+        _curUserId   = userId;
+        _curUsername = username;
+        _curRole     = role;
+        _curTab      = 'projects';
+
+        // Highlight in sidebar
+        document.querySelectorAll('.user-item').forEach(el => el.classList.remove('active'));
+        var el = document.getElementById('ui_' + userId);
+        if (el) el.classList.add('active');
+
+        renderDetailPanel(userId, username, role);
+    }
+
+    /* ── RENDER DETAIL PANEL ─────────────────────────────────────────────────── */
+    function renderDetailPanel(userId, username, role) {
+        var detail = document.getElementById('authDetail');
+
+        var isAdmin = role === 'Admin';
+        var initials = username.charAt(0).toUpperCase();
+
+        var html = `
+        <!-- User identity bar -->
+        <div class="user-id-bar">
+            <div class="uid-av">${initials}</div>
+            <div>
+                <div class="uid-name">${esc(username)}</div>
+                <div class="uid-role">${esc(role)}${isAdmin ? ' — Full system access' : ''}</div>
+            </div>
+            <div class="uid-access-summary">
+                <span class="uid-badge" id="globalSumBadge">
+                    <span class="spin" style="width:11px;height:11px;border-color:rgba(255,255,255,.3);border-top-color:#fff"></span>
+                </span>
+            </div>
+        </div>`;
+
+        if (isAdmin) {
+            html += `
+            <div class="detail-tabs">
+                <div class="detail-tab active" onclick="switchDTab('manage','${userId}','${username}')">
+                    <i class="bi bi-person-gear me-1"></i> User Management
+                </div>
+            </div>
+            <div class="admin-shield">
+                <i class="bi bi-shield-fill-check" style="font-size:22px;color:#b45309"></i>
+                <div>
+                    <strong>Administrator — Full Access</strong><br>
+                    <span style="font-size:12px">This user has unrestricted access to all modules and projects. Permissions are not configurable for Admin accounts.</span>
+                </div>
+            </div>`;
+        } else {
+            html += `
+            <div class="detail-tabs">
+                <div class="detail-tab active" id="dtab-projects" onclick="switchDTab('projects',${userId},'${esc(username)}')">
+                    <i class="bi bi-folder2 me-1"></i> Project Access
+                </div>
+                <div class="detail-tab" id="dtab-global" onclick="switchDTab('global',${userId},'${esc(username)}')">
+                    <i class="bi bi-globe2 me-1"></i> Global Access
+                </div>
+                <div class="detail-tab" id="dtab-manage" onclick="switchDTab('manage',${userId},'${esc(username)}')">
+                    <i class="bi bi-person-gear me-1"></i> Manage
+                </div>
+            </div>
+            <div id="dtab-content">
+                <div class="az-loading">
+                    <div class="spin" style="width:20px;height:20px;margin:0 auto 10px;border-width:3px"></div>
+                    Loading project permissions…
+                </div>
+            </div>
+            <div class="az-legend">
+                <strong style="color:var(--ink-2)">Legend:</strong>
+                <span><span class="leg-dot" style="background:var(--blue)"></span>V = View</span>
+                <span><span class="leg-dot" style="background:var(--green)"></span>E = Edit</span>
+                <span><span class="leg-dot" style="background:var(--red)"></span>D = Delete</span>
+                <span style="margin-left:auto;color:var(--blue)"><i class="bi bi-lightning-fill me-1"></i>Auto-saved</span>
+            </div>`;
+        }
+
+        detail.innerHTML = html;
+
+        if (!isAdmin) {
+            loadProjectPermissions(userId);
+            updateGlobalSummaryBadge(userId);
+        } else {
+            var b = document.getElementById('globalSumBadge');
+            if (b) b.innerHTML = '<i class="bi bi-shield-fill-check me-1"></i>Full Admin Access';
+        }
+    }
+
+    /* ── SWITCH DETAIL TAB ───────────────────────────────────────────────────── */
+    function switchDTab(tab, userId, username) {
+        _curTab = tab;
+        document.querySelectorAll('.detail-tab').forEach(t => t.classList.remove('active'));
+        var el = document.getElementById('dtab-' + tab);
+        if (el) el.classList.add('active');
+
+        var content = document.getElementById('dtab-content');
+        if (!content) return;
+
+        if (tab === 'projects') {
+            content.innerHTML = '<div class="az-loading"><div class="spin" style="width:18px;height:18px;margin:0 auto 8px;border-width:3px"></div>Loading…</div>';
+            loadProjectPermissions(userId);
+        } else if (tab === 'global') {
+            renderGlobalTab(userId, username);
+        } else if (tab === 'manage') {
+            renderManageTab(userId, username);
+        }
+    }
+
+    /* ── LOAD PROJECT PERMISSIONS (all WOs for this user) ───────────────────── */
+    function loadProjectPermissions(userId) {
+        var content = document.getElementById('dtab-content');
+        if (!content) return;
+
+        if (!_allWOs.length) {
+            content.innerHTML = `<div class="az-empty"><i class="bi bi-folder-x"></i><p>No Work Orders found. Create a Work Order first.</p></div>`;
+            return;
+        }
+
+        // Fetch permissions for ALL work orders for this user in parallel
+        var fetchPromises = _allWOs.map(wo =>
+            fetch('/Admin/GetProjectPermissions?workOrderId=' + wo.id)
+                .then(r => r.json())
+                .then(data => ({ woId: wo.id, data: data }))
+                .catch(() => ({ woId: wo.id, data: { ok: false } }))
+        );
+
+        Promise.all(fetchPromises).then(results => {
+            var permMap = {};
+            results.forEach(function(res) {
+                if (res.data && res.data.ok && res.data.users) {
+                    var u = res.data.users.find(x => x.userId === userId);
+                    if (u) permMap[res.woId] = u.modules || [];
+                }
+            });
+            renderProjectPermissionsForUser(userId, permMap);
+            updateGlobalSummaryBadge(userId);
+        });
+    }
+
+    /* ── RENDER PROJECT ROWS FOR THIS USER ──────────────────────────────────── */
+    function renderProjectPermissionsForUser(userId, permMap) {
+        var content = document.getElementById('dtab-content');
+        if (!content) return;
+
+        var html = '<div class="proj-section">';
+        html += `<div class="proj-head-row">
+            <i class="bi bi-folder2-open" style="color:var(--blue);font-size:16px"></i>
+            <h4>Project Module Permissions</h4>
+            <span class="proj-count">${_allWOs.length} Work Order${_allWOs.length !== 1 ? 's' : ''}</span>
+        </div>`;
+
+        _allWOs.forEach(function(wo) {
+            var mods = permMap[wo.id] || [];
+
+            // Compute overall access for this WO
+            var anyAccess = _raBillModules.some(m => {
+                var mp = mods.find(x => x.module === m) || {};
+                return mp.canView || mp.canEdit || mp.canDelete;
+            });
+
+            html += `
+            <div class="proj-row" id="prow_${userId}_${wo.id}">
+                <div class="proj-icon"><i class="bi bi-folder2"></i></div>
+                <div class="proj-info">
+                    <div class="proj-name">${esc(wo.project || wo.client)}</div>
+                    <div class="proj-sub">${esc(wo.client)}${wo.woNo ? ' · ' + wo.woNo : ''}</div>
+                </div>
+                <div class="proj-mods" id="pills_${userId}_${wo.id}">
+                    ${renderModPills(mods)}
+                </div>
+                <div class="proj-quick">
+                    <button class="btn-ga" onclick="grantAllForWO(${userId},${wo.id})">
+                        <i class="bi bi-check-all"></i> Grant All
+                    </button>
+                    <button class="btn-ra" onclick="revokeAllForWO(${userId},${wo.id})">
+                        <i class="bi bi-x-circle"></i> Revoke
+                    </button>
+                </div>
+            </div>
+            <!-- Expanded module toggles for this WO -->
+            <div id="modsection_${userId}_${wo.id}" style="background:#f8fbff;border-bottom:1px solid var(--bdr)">
+                ${renderModuleToggles(userId, wo.id, mods)}
+            </div>`;
+        });
+
+        html += '</div>';
+        content.innerHTML = html;
+    }
+
+    /* ── MODULE PILLS (summary view per WO) ─────────────────────────────────── */
+    function renderModPills(mods) {
+        return _raBillModules.map(function(mod) {
+            var mp  = mods.find(x => x.module === mod) || {};
+            var lvl = accessLevel(mp);
+            var cls = { none:'mp-none', view:'mp-view', edit:'mp-edit', full:'mp-full' }[lvl];
+            var ico = { none:'bi-lock', view:'bi-eye', edit:'bi-pencil', full:'bi-unlock-fill' }[lvl];
+            var lbl = { none:'—', view:'View', edit:'Edit', full:'Full' }[lvl];
+            var cfg = _modCfg[mod] || { label: mod };
+            return `<span class="mod-pill ${cls}"><i class="bi ${ico}"></i>${cfg.label}: ${lbl}</span>`;
+        }).join('');
+    }
+
+    /* ── MODULE TOGGLE ROWS (V/E/D per WO) ──────────────────────────────────── */
+    function renderModuleToggles(userId, woId, mods) {
+        var html = '';
+        _raBillModules.forEach(function(mod) {
+            var mp  = mods.find(x => x.module === mod) || {};
+            var cfg = _modCfg[mod] || { label: mod, icon: 'bi-puzzle', color: '#555', bg: '#eee', desc: '' };
+            var lvl = accessLevel(mp);
+            var lm  = lvlMeta(lvl);
+
+            html += `
+            <div style="display:flex;align-items:center;gap:14px;padding:10px 22px 10px 66px;border-bottom:1px solid var(--bdr);">
+                <div style="width:30px;height:30px;border-radius:8px;background:${cfg.bg};color:${cfg.color};display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">
+                    <i class="bi ${cfg.icon}"></i>
+                </div>
+                <div style="min-width:175px">
+                    <div style="font-size:12.5px;font-weight:700;color:var(--ink)">${cfg.label}</div>
+                    <div style="font-size:10.5px;color:var(--ink-3)">${cfg.desc}</div>
+                </div>
+                <span class="sum-badge ${lm.statusCls}" id="lvlbadge_${userId}_${woId}_${mod}" style="min-width:120px;justify-content:center">
+                    <i class="bi ${lm.icon} me-1"></i>${lm.label}
+                </span>
+                <span class="spin-wrap" id="pdot_${userId}_${woId}_${mod}">
+                    <span class="spin"></span> Saving…
+                </span>
+                <div class="perm-toggles">
+                    ${mkTog('ppv', userId, woId, mod, 'V', 'View',   mp.canView,   'pv')}
+                    ${mkTog('ppe', userId, woId, mod, 'E', 'Edit',   mp.canEdit,   'pe')}
+                    ${mkTog('ppd', userId, woId, mod, 'D', 'Delete', mp.canDelete, 'pd')}
+                </div>
+            </div>`;
+        });
+        return html;
+    }
+
+    function mkTog(pfx, uid, woid, mod, letter, title, checked, type) {
+        var id = pfx + '_' + uid + '_' + woid + '_' + mod;
+        return `<input type="checkbox" class="perm-chk ${type}" id="${id}" ${checked ? 'checked' : ''}
+                       onchange="syncPP(this,'${type}',${uid},${woid},'${mod}')">
+                <label class="perm-lbl" for="${id}" title="${title}">${letter}</label>`;
+    }
+
+    /* ── SYNC PERMISSION TOGGLE ──────────────────────────────────────────────── */
+    function syncPP(cb, type, uid, woid, mod) {
+        if ((type === 'pe' || type === 'pd') && cb.checked) {
+            var v = document.getElementById('ppv_' + uid + '_' + woid + '_' + mod);
+            if (v) v.checked = true;
+        }
+
+        var v   = document.getElementById('ppv_' + uid + '_' + woid + '_' + mod);
+        var e   = document.getElementById('ppe_' + uid + '_' + woid + '_' + mod);
+        var d   = document.getElementById('ppd_' + uid + '_' + woid + '_' + mod);
+        var dot = document.getElementById('pdot_' + uid + '_' + woid + '_' + mod);
+
+        // Update level badge
+        var mp = { canView: v&&v.checked, canEdit: e&&e.checked, canDelete: d&&d.checked };
+        var lvl = accessLevel(mp);
+        var lm  = lvlMeta(lvl);
+        var badge = document.getElementById('lvlbadge_' + uid + '_' + woid + '_' + mod);
+        if (badge) {
+            badge.className = 'sum-badge ' + lm.statusCls;
+            badge.innerHTML = `<i class="bi ${lm.icon} me-1"></i>${lm.label}`;
+        }
+
+        // Update pills summary
+        var pillsEl = document.getElementById('pills_' + uid + '_' + woid);
+        if (pillsEl) {
+            var allMods = _raBillModules.map(function(m) {
+                var vv = document.getElementById('ppv_' + uid + '_' + woid + '_' + m);
+                var ee = document.getElementById('ppe_' + uid + '_' + woid + '_' + m);
+                var dd = document.getElementById('ppd_' + uid + '_' + woid + '_' + m);
+                return { module: m, canView: vv&&vv.checked, canEdit: ee&&ee.checked, canDelete: dd&&dd.checked };
+            });
+            pillsEl.innerHTML = renderModPills(allMods);
+        }
+
+        if (dot) dot.classList.add('show');
+        postJson('/Admin/SetProjectPermission',
+            'userId=' + uid + '&workOrderId=' + woid + '&module=' + mod +
+            '&canView=' + (v&&v.checked) + '&canEdit=' + (e&&e.checked) + '&canDelete=' + (d&&d.checked),
+            function(ok) {
+                if (dot) dot.classList.remove('show');
+                if (!ok) alert('Save failed. Please retry.');
+                updateGlobalSummaryBadge(uid);
+            }
+        );
+    }
+
+    function grantAllForWO(uid, woId) {
+        postJson('/Admin/GrantAllProjectAccess', 'userId=' + uid + '&workOrderId=' + woId, function(ok) {
+            if (ok) loadProjectPermissions(uid);
+            else alert('Failed to grant access.');
+        });
+    }
+    function revokeAllForWO(uid, woId) {
+        if (!confirm('Revoke ALL module access for this user on this project?')) return;
+        postJson('/Admin/RevokeAllProjectAccess', 'userId=' + uid + '&workOrderId=' + woId, function(ok) {
+            if (ok) loadProjectPermissions(uid);
+            else alert('Failed to revoke.');
+        });
+    }
+
+    /* ── GLOBAL TAB ─────────────────────────────────────────────────────────── */
+    function renderGlobalTab(userId, username) {
+        var content = document.getElementById('dtab-content');
+        if (!content) return;
+
+        var gp = _allGlobalPerms[userId] || {};
+
+        var html = '<div class="global-grid">';
+        _globalModules.forEach(function(mod) {
+            var cfg = _modCfg[mod] || { label: mod, icon: 'bi-puzzle', color: '#555', bg: '#eee' };
+            var p   = gp[mod] || { canView: false, canEdit: false, canDelete: false };
+
+            html += `
+            <div class="global-mod-card">
+                <div class="gmc-icon" style="color:${cfg.color}"><i class="bi ${cfg.icon}"></i></div>
+                <div class="gmc-name">${cfg.label}</div>
+                <div class="gmc-toggles">
+                    <input type="checkbox" class="perm-chk pv" id="gv_${userId}_${mod}" ${p.canView ? 'checked' : ''}
+                           onchange="saveGlobal(${userId},'${mod}')">
+                    <label class="perm-lbl" for="gv_${userId}_${mod}" title="View">V</label>
+                    <input type="checkbox" class="perm-chk pe" id="ge_${userId}_${mod}" ${p.canEdit ? 'checked' : ''}
+                           onchange="syncGlobal(this,'e',${userId},'${mod}')">
+                    <label class="perm-lbl" for="ge_${userId}_${mod}" title="Edit">E</label>
+                    <input type="checkbox" class="perm-chk pd" id="gd_${userId}_${mod}" ${p.canDelete ? 'checked' : ''}
+                           onchange="syncGlobal(this,'d',${userId},'${mod}')">
+                    <label class="perm-lbl" for="gd_${userId}_${mod}" title="Delete">D</label>
+                </div>
+            </div>`;
+        });
+        html += '</div>';
+        content.innerHTML = html;
+    }
+
+    function syncGlobal(cb, type, uid, mod) {
+        if ((type === 'e' || type === 'd') && cb.checked) {
+            var v = document.getElementById('gv_' + uid + '_' + mod);
+            if (v) v.checked = true;
+        }
+        saveGlobal(uid, mod);
+    }
+    function saveGlobal(uid, mod) {
+        var v = document.getElementById('gv_' + uid + '_' + mod);
+        var e = document.getElementById('ge_' + uid + '_' + mod);
+        var d = document.getElementById('gd_' + uid + '_' + mod);
+        if (!v) return;
+        if (!_allGlobalPerms[uid]) _allGlobalPerms[uid] = {};
+        _allGlobalPerms[uid][mod] = { canView: v.checked, canEdit: e&&e.checked, canDelete: d&&d.checked };
+        postJson('/Admin/SetPermission',
+            'userId=' + uid + '&module=' + mod +
+            '&canView=' + v.checked + '&canEdit=' + (e&&e.checked) + '&canDelete=' + (d&&d.checked),
+            function(ok) { if (!ok) alert('Failed to save global permission.'); updateGlobalSummaryBadge(uid); }
+        );
+    }
+
+    /* ── MANAGE TAB ─────────────────────────────────────────────────────────── */
+    function renderManageTab(userId, username) {
+        var content = document.getElementById('dtab-content');
+        if (!content) return;
+        var myId = @(Context.Session.GetInt32("UserId") ?? 0);
+
+        var html = `<div class="user-mgmt-form">
+            <div style="background:var(--surface);border:1px solid var(--bdr);border-radius:var(--r-md);padding:16px 18px;margin-bottom:16px">
+                <div style="font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">User Info</div>
+                <div style="display:flex;gap:24px;font-size:13px">
+                    <div><span style="color:var(--ink-3)">Username:</span> <strong>${esc(username)}</strong></div>
+                    <div><span style="color:var(--ink-3)">Role:</span> <strong>${esc(_curRole)}</strong></div>
+                    <div><span style="color:var(--ink-3)">ID:</span> <strong>#${userId}</strong></div>
+                </div>
+            </div>`;
+
+        if (userId !== myId) {
+            html += `
+            <div style="background:var(--red-bg);border:1px solid #f5c6c4;border-radius:var(--r-md);padding:14px 18px">
+                <div style="font-size:13px;font-weight:700;color:var(--red-tx);margin-bottom:8px">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Danger Zone
+                </div>
+                <p style="font-size:12px;color:var(--red-tx);margin-bottom:12px">
+                    Deleting this user will permanently remove their account and all associated permissions. This cannot be undone.
+                </p>
+                <form method="post" action="/Admin/DeleteUser" onsubmit="return confirm('Permanently delete ${esc(username)}? All their permissions will also be removed.')">
+                    <input type="hidden" name="id" value="${userId}">
+                    <input type="hidden" name="__RequestVerificationToken" value="${_csrf}">
+                    <button type="submit" class="del-btn">
+                        <i class="bi bi-trash3-fill"></i> Delete User
+                    </button>
+                </form>
+            </div>`;
+        } else {
+            html += `<div style="font-size:13px;color:var(--ink-3);padding:8px 0">You cannot delete your own account.</div>`;
+        }
+
+        html += '</div>';
+        content.innerHTML = html;
+    }
+
+    /* ── GLOBAL SUMMARY BADGE ───────────────────────────────────────────────── */
+    function updateGlobalSummaryBadge(userId) {
+        var badge = document.getElementById('globalSumBadge');
+        if (!badge) return;
+
+        // Count how many WOs this user has at least view on
+        var totalWOs = _allWOs.length;
+        badge.innerHTML = `<i class="bi bi-folder2 me-1"></i>${totalWOs} Project${totalWOs !== 1 ? 's' : ''}`;
+    }
+
+    /* ── HELPERS ────────────────────────────────────────────────────────────── */
+    function accessLevel(mp) {
+        if (!mp || (!mp.canView && !mp.canEdit && !mp.canDelete)) return 'none';
+        if (mp.canDelete) return 'full';
+        if (mp.canEdit)   return 'edit';
+        return 'view';
+    }
+
+    function lvlMeta(lvl) {
+        return {
+            none: { icon:'bi-lock',         label:'No Access',   statusCls:'s-none'    },
+            view: { icon:'bi-eye',           label:'View Only',   statusCls:'s-partial' },
+            edit: { icon:'bi-pencil',        label:'View + Edit', statusCls:'s-partial' },
+            full: { icon:'bi-unlock-fill',   label:'Full Access', statusCls:'s-full'    }
+        }[lvl];
+    }
+
+    function postJson(url, body, cb) {
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': _csrf },
+            body: body
+        }).then(r => r.json()).then(d => cb(d.ok)).catch(() => cb(false));
+    }
+
+    function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    /* ── AUTO SELECT FIRST NON-ADMIN USER ───────────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', function() {
+        var firstNonAdmin = document.querySelector('.user-item:not([data-admin])');
+        // Select first user automatically
+        var firstItem = document.querySelector('.user-item');
+        if (firstItem) firstItem.click();
+    });
+</script>

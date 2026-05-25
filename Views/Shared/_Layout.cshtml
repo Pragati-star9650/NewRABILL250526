@@ -1,0 +1,482 @@
+@using RABillProject.Helpers
+@using RABillProject.Models
+@{
+    var _isAdmin = PermHelper.IsAdmin(Context.Session);
+    var _perms   = PermHelper.All(Context.Session);
+    bool _can(string mod) => _isAdmin || (_perms.ContainsKey(mod) && _perms[mod].View);
+}
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RABillProject</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --tb-bg:     #0f1923;
+            --tb-border: #1e3148;
+            --accent:    #ff6b2b;
+            --accent-dk: #e05520;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        body { font-family: 'DM Sans', 'Segoe UI', sans-serif; background: #f5f7fa; margin: 0; }
+
+        /* ══ TOPBAR ══ */
+        .topbar {
+            background: var(--tb-bg);
+            border-bottom: 1px solid var(--tb-border);
+            padding: 0 16px;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1040;
+            box-shadow: 0 2px 16px rgba(0,0,0,.35);
+        }
+        .tb-left  { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .tb-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        /* Topbar desktop nav (hidden on mobile) */
+        .tb-nav { display: flex; align-items: center; gap: 4px; }
+
+        /* Hamburger */
+        .tb-hamburger {
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.12);
+            color: #fff;
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background .18s;
+            flex-shrink: 0;
+        }
+        .tb-hamburger:hover { background: var(--accent); border-color: var(--accent); }
+
+        /* Brand */
+        .tb-brand {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff !important;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none !important;
+            white-space: nowrap;
+        }
+        .tb-brand-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent);
+            display: inline-block;
+            box-shadow: 0 0 6px rgba(255,107,43,.7);
+            animation: pulse-dot 2s infinite;
+            flex-shrink: 0;
+        }
+        @@keyframes pulse-dot {
+            0%,100% { opacity:1; transform:scale(1); }
+            50%      { opacity:.6; transform:scale(1.3); }
+        }
+
+        /* Nav links */
+        .tb-nav-link {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255,255,255,.65) !important;
+            text-decoration: none !important;
+            padding: 6px 10px;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background .18s, color .18s;
+            white-space: nowrap;
+        }
+        .tb-nav-link:hover, .tb-nav-link.active {
+            background: rgba(255,107,43,.15);
+            color: #ffb899 !important;
+        }
+        .tb-divider {
+            width: 1px; height: 24px;
+            background: rgba(255,255,255,.12);
+            flex-shrink: 0;
+        }
+
+        /* User badge */
+        .tb-user {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: rgba(255,255,255,.75);
+        }
+        .tb-avatar {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg,#ff6b2b,#e05520);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700; color: #fff;
+            flex-shrink: 0;
+        }
+        /* Hide user name on very small screens */
+        .tb-username { display: inline; }
+
+        /* Logout */
+        .tb-logout {
+            background: rgba(220,53,69,.18);
+            border: 1px solid rgba(220,53,69,.3);
+            color: #ff8a8a !important;
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none !important;
+            display: flex; align-items: center; gap: 4px;
+            transition: background .18s;
+            white-space: nowrap;
+        }
+        .tb-logout:hover { background: rgba(220,53,69,.35); color: #fff !important; }
+
+        /* ══ SIDEBAR ══ */
+        .offcanvas.text-bg-dark {
+            width: 285px !important;
+            background: linear-gradient(160deg, #0d1720 0%, #132336 60%, #0f1923 100%) !important;
+            border: none !important;
+            border-radius: 0 40px 40px 0 / 0 36px 36px 0 !important;
+            clip-path: polygon(0 0, 91% 4%, 100% 50%, 91% 96%, 0 100%) !important;
+            box-shadow: 10px 0 50px rgba(0,0,0,.55) !important;
+            overflow: hidden;
+        }
+        .offcanvas.text-bg-dark::after {
+            content: '';
+            position: absolute;
+            top: 15%; right: 0;
+            width: 3px; height: 70%;
+            background: linear-gradient(180deg, transparent, #ff6b2b 40%, #e05520 60%, transparent);
+            border-radius: 2px; opacity: 0.6;
+        }
+        .offcanvas-header { border-bottom: 1px solid rgba(255,255,255,.08); padding: 18px 24px 16px 20px; }
+        .offcanvas-header h5 { color: #fff !important; font-size: 14px; font-weight: 700; letter-spacing: -0.2px; }
+        .offcanvas-body { padding: 12px 20px 12px 12px; }
+
+        .menu-group { margin-bottom: 6px; }
+        .menu-parent {
+            padding: 10px 14px;
+            color: rgba(255,255,255,.8);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background .18s;
+        }
+        .menu-parent:hover { background: rgba(255,107,43,.15); color: #ffb899; }
+        .submenu { max-height: 0; overflow: hidden; transition: max-height .3s; }
+        .submenu.open { max-height: 400px; }
+        .submenu a {
+            display: flex; align-items: center; gap: 8px;
+            padding: 9px 14px 9px 22px;
+            color: rgba(255,255,255,.65) !important;
+            border-radius: 7px;
+            font-size: 13px;
+            text-decoration: none !important;
+            transition: background .18s, color .18s;
+        }
+        .submenu a:hover { background: rgba(255,107,43,.12); color: rgba(255,184,153,.9) !important; }
+
+        .sidebar-quick { margin-top: 16px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 14px; }
+        .sidebar-quick-link {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px;
+            color: rgba(255,255,255,.7) !important;
+            border-radius: 8px;
+            font-size: 13px;
+            text-decoration: none !important;
+            font-weight: 500;
+            transition: background .18s, color .18s;
+        }
+        .sidebar-quick-link:hover { background: rgba(255,107,43,.15); color: #ffb899 !important; }
+        .sidebar-quick-link .sq-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: 15px;
+            flex-shrink: 0;
+        }
+        .sq-orange { background: rgba(255,107,43,.18); color: #ff6b2b; }
+        .sq-blue   { background: rgba(21,101,192,.18); color: #64a6f4; }
+
+        /* ══ BREADCRUMB ══ */
+        .breadcrumb-custom {
+            font-size: 12.5px;
+            color: #6b7a8d;
+            margin-bottom: 10px;
+            padding: 12px 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .breadcrumb-custom a { color: #ff6b2b !important; text-decoration: none !important; }
+        .breadcrumb-custom a:hover { text-decoration: underline !important; }
+        .breadcrumb-custom span { color: #9aabb8; }
+
+        /* ══ MAIN WRAPPER ══ */
+        .main-wrapper {
+            position: relative;
+            min-height: calc(100vh - 54px);
+        }
+
+        /* ══ BUBBLES ══ */
+        .bubbles {
+            position: fixed; width: 100%; height: 100%;
+            top: 0; left: 0;
+            z-index: 0; overflow: hidden; pointer-events: none;
+            list-style: none; margin: 0; padding: 0;
+        }
+        .bubbles li {
+            position: absolute; bottom: -150px;
+            width: 22px; height: 22px;
+            background: rgba(255,107,43,.18);
+            border-radius: 50%;
+            animation: bubbleMove linear infinite;
+        }
+        .bubbles li:nth-child(1)  { left:8%;  animation-duration:10s; width:18px; height:18px; }
+        .bubbles li:nth-child(2)  { left:18%; animation-duration:14s; width:28px; height:28px; animation-delay:2s; }
+        .bubbles li:nth-child(3)  { left:28%; animation-duration:9s;  animation-delay:1s; }
+        .bubbles li:nth-child(4)  { left:38%; animation-duration:13s; width:16px; height:16px; animation-delay:3s; }
+        .bubbles li:nth-child(5)  { left:50%; animation-duration:11s; width:24px; height:24px; }
+        .bubbles li:nth-child(6)  { left:62%; animation-duration:12s; animation-delay:1.5s; }
+        .bubbles li:nth-child(7)  { left:72%; animation-duration:10s; width:20px; height:20px; animation-delay:4s; }
+        .bubbles li:nth-child(8)  { left:80%; animation-duration:15s; animation-delay:0.5s; }
+        .bubbles li:nth-child(9)  { left:90%; animation-duration:12s; width:14px; height:14px; animation-delay:2.5s; }
+        .bubbles li:nth-child(10) { left:23%; animation-duration:11s; width:26px; height:26px; animation-delay:5s; }
+        @@keyframes bubbleMove {
+            0%   { transform:translateY(0);       opacity:.6; }
+            100% { transform:translateY(-120vh);  opacity:0; }
+        }
+
+        /* ══ CONTENT AREA ══ */
+        .content-area {
+            position: relative;
+            z-index: 1;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* ══ RESPONSIVE BREAKPOINTS ══ */
+
+        /* Tablets (768px and below) */
+        @@media (max-width: 768px) {
+            .topbar { padding: 0 12px; gap: 8px; }
+            .tb-nav { display: none !important; }  /* hide desktop nav links */
+            .tb-divider { display: none; }
+            .tb-username { display: none; }
+            .tb-logout span { display: none; }   /* keep just icon on mobile */
+            .tb-logout { padding: 5px 8px; }
+            .content-area { overflow-x: hidden; }
+
+            /* Make tables scrollable */
+            .table-responsive-sm { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        }
+
+        /* Small mobile (480px and below) */
+        @@media (max-width: 480px) {
+            .tb-brand-dot { display: none; }
+            .tb-brand { font-size: 13px; }
+            .breadcrumb-custom { padding: 10px 14px 0; font-size: 11.5px; }
+        }
+
+        /* Extra small (360px) */
+        @@media (max-width: 360px) {
+            .tb-brand { display: none; }   /* extremely tight screens */
+        }
+
+        /* ── Content padding responsive ── */
+        .page-pad { padding: 20px 28px; }
+        @@media (max-width: 768px) { .page-pad { padding: 14px 14px; } }
+        @@media (max-width: 480px) { .page-pad { padding: 10px 10px; } }
+
+        /* ── Cards responsive ── */
+        @@media (max-width: 576px) {
+            .card { border-radius: 10px !important; }
+            .row.g-3 { --bs-gutter-x: 0.75rem; }
+        }
+
+        /* ── Scrollable overflow tables ── */
+        .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <!-- ══ TOPBAR ══ -->
+    <div class="topbar">
+        <div class="tb-left">
+            <button class="tb-hamburger" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-label="Menu">
+                <i class="bi bi-list"></i>
+            </button>
+            <a href="/" class="tb-brand">
+                <span class="tb-brand-dot"></span>
+                RABill Project
+            </a>
+            <!-- Desktop nav — hidden on mobile via CSS -->
+            <div class="tb-nav">
+                <div class="tb-divider"></div>
+                <a href="/" class="tb-nav-link"><i class="bi bi-house-door"></i> Home</a>
+                <a href="/Dashboard" class="tb-nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            </div>
+        </div>
+        <div class="tb-right">
+            @if (Context.Session.GetString("Username") != null)
+            {
+                @if (Context.Session.GetString("UserRole") == "Admin")
+                {
+                    <a href="/Admin/Index" class="tb-logout" style="background:rgba(255,107,43,.15);border-color:rgba(255,107,43,.35);color:#ffb899" title="Admin Panel (@Context.Session.GetString("Username"))">
+                        <i class="bi bi-gear-fill"></i><span class="tb-username"> @Context.Session.GetString("Username")</span>
+                    </a>
+                }
+                else
+                {
+                    <span style="color:rgba(255,255,255,.5);font-size:13px;font-weight:500;padding:5px 10px">
+                        <i class="bi bi-person-circle me-1" style="color:#ff6b2b"></i>@Context.Session.GetString("Username")
+                    </span>
+                }
+                <a href="/Admin/Logout" class="tb-logout" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i><span> Logout</span>
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- ══ SIDEBAR ══ -->
+    <div class="offcanvas offcanvas-start text-bg-dark" id="sidebarMenu">
+        <div class="offcanvas-header">
+            <h5><i class="bi bi-layers me-2" style="color:#ff6b2b"></i>RABill Navigation</h5>
+            <button class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+
+            @if (_can(Modules.Master))
+            {
+            <div class="menu-group">
+                <div class="menu-parent" onclick="toggleMenu('submenu_master')">
+                    <span><i class="bi bi-database me-2" style="color:#64a6f4"></i>Property Master Data</span>
+                    <i class="bi bi-chevron-down" id="icon_master" style="font-size:11px;transition:transform .3s"></i>
+                </div>
+                <div id="submenu_master" class="submenu">
+                    <a href="/Master/PropertyType"><i class="bi bi-house"></i> Property Type</a>
+                    <a href="/Master/WorkType"><i class="bi bi-tools"></i> Work Type</a>
+                    <a href="/Master/WorkStages"><i class="bi bi-list-task"></i> Work Stages</a>
+                </div>
+            </div>
+            }
+
+            <div class="sidebar-quick">
+                <a href="/" class="sidebar-quick-link">
+                    <div class="sq-icon sq-blue"><i class="bi bi-house-door"></i></div> Home
+                </a>
+                @if (_can(Modules.Dashboard))
+                {
+                <a href="/Dashboard" class="sidebar-quick-link">
+                    <div class="sq-icon sq-blue"><i class="bi bi-speedometer2"></i></div> Dashboard
+                </a>
+                }
+                @if (_can(Modules.WorkOrder))
+                {
+                <a href="/WorkOrder" class="sidebar-quick-link">
+                    <div class="sq-icon sq-orange"><i class="bi bi-file-earmark-ruled"></i></div> RABILL Work Order
+                </a>
+                }
+                @if (_can(Modules.Abstract))
+                {
+                <a href="/WorkOrder/AbstractList" class="sidebar-quick-link">
+                    <div class="sq-icon sq-orange"><i class="bi bi-table"></i></div> Abstract
+                </a>
+                }
+                @if (_can(Modules.PropertyWorkStatus))
+                {
+                <a href="/PropertyWorkStatus/List" class="sidebar-quick-link">
+                    <div class="sq-icon sq-blue"><i class="bi bi-building-check"></i></div> Property Work Status
+                </a>
+                }
+                @if (_can(Modules.Inspection))
+                {
+                <a href="/Inspection" class="sidebar-quick-link">
+                    <div class="sq-icon sq-blue"><i class="bi bi-clipboard-check"></i></div> Inspection
+                </a>
+                }
+                @if (_can(Modules.Job))
+                {
+                <a href="/Job" class="sidebar-quick-link">
+                    <div class="sq-icon sq-orange"><i class="bi bi-briefcase"></i></div> Job / Task
+                </a>
+                }
+                @if (_isAdmin)
+                {
+                <a href="/Admin/Index" class="sidebar-quick-link" style="border-top:1px solid rgba(255,255,255,.08);margin-top:8px;padding-top:14px">
+                    <div class="sq-icon" style="background:rgba(255,107,43,.18);color:#ff6b2b"><i class="bi bi-shield-lock-fill"></i></div> Admin Panel
+                </a>
+                }
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ══ MAIN CONTENT ══ -->
+    <div class="main-wrapper">
+
+        <ul class="bubbles">
+            <li></li><li></li><li></li><li></li><li></li>
+            <li></li><li></li><li></li><li></li><li></li>
+        </ul>
+
+        <div class="content-area">
+            <nav class="breadcrumb-custom">
+                @if (ViewData["Breadcrumb"] is List<(string name, string url)> crumbs)
+                {
+                    for (int i = 0; i < crumbs.Count; i++)
+                    {
+                        if (i != 0) { <span>›</span> }
+                        if (!string.IsNullOrEmpty(crumbs[i].url))
+                        { <a href="@crumbs[i].url">@crumbs[i].name</a> }
+                        else
+                        { <span style="color:#344051;font-weight:600">@crumbs[i].name</span> }
+                    }
+                }
+            </nav>
+
+            @RenderBody()
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleMenu(id) {
+            const sub  = document.getElementById(id);
+            const icon = document.getElementById('icon_' + id.replace('submenu_',''));
+            if (!sub) return;
+            sub.classList.toggle('open');
+            if (icon) icon.style.transform = sub.classList.contains('open') ? 'rotate(180deg)' : '';
+        }
+
+        // Highlight active topbar link
+        (function(){
+            const path = window.location.pathname.toLowerCase();
+            document.querySelectorAll('.tb-nav-link').forEach(a => {
+                const href = a.getAttribute('href').toLowerCase();
+                if (href === '/' && path === '/') { a.classList.add('active'); return; }
+                if (href !== '/' && path.startsWith(href)) { a.classList.add('active'); }
+            });
+        })();
+    </script>
+
+</body>
+</html>

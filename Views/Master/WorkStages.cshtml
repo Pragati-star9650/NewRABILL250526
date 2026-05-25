@@ -1,0 +1,161 @@
+﻿@model List<RABillProject.Models.WorkStages>
+@{
+    ViewData["Title"] = "Work Stages";
+}
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2ede8;--card:#fff;--ink:#1a1a1a;--ink-mid:#4a4a4a;--ink-soft:#888;--border:#e0dbd4;--accent:#c8922a;--accent-lt:#fdf3e3;--navy:#0f1e2e;--green:#1a7a42;--green-lt:#e6f5ec;--red:#c0392b;--red-lt:#fdecea;--radius:10px;--shadow:0 1px 6px rgba(0,0,0,.07),0 2px 16px rgba(0,0,0,.05);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body,input,button,select{font-family:'DM Sans',sans-serif;}
+.pg{background:var(--bg);min-height:calc(100vh - 54px);padding:28px 32px;}
+.pg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--ink-soft);font-size:13px;font-weight:600;text-decoration:none;padding:6px 12px;border:1.5px solid var(--border);border-radius:7px;background:#fff;transition:.15s;}
+.back-btn:hover{border-color:var(--accent);color:var(--accent);}
+.pg-title{font-size:24px;font-weight:800;color:var(--navy);margin-top:10px;}
+.pg-sub{font-size:13px;color:var(--ink-soft);margin-top:3px;}
+.btn-add{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-add:hover{background:#a87420;}
+.list-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.list-header{display:grid;grid-template-columns:1fr 160px 90px 120px;padding:10px 20px;background:var(--navy);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.6);}
+.list-row{display:grid;grid-template-columns:1fr 160px 90px 120px;padding:13px 20px;border-bottom:1px solid var(--border);align-items:center;transition:background .12s;}
+.list-row:last-child{border-bottom:none;}
+.list-row:hover{background:#faf8f5;}
+.row-name{font-size:13.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px;}
+.row-badge{width:28px;height:28px;border-radius:8px;background:#e6f5ec;color:var(--green);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+.row-wtype{font-size:12px;color:var(--ink-soft);}
+.row-pct{font-size:13px;font-weight:700;color:#1a5c9e;font-family:'DM Mono',monospace;}
+.row-actions{display:flex;gap:6px;justify-content:flex-end;}
+.btn-edit{padding:5px 12px;background:#e8f0fb;color:#1a5c9e;border:none;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;}
+.btn-edit:hover{background:#1a5c9e;color:#fff;}
+.btn-del{padding:5px 10px;background:var(--red-lt);color:var(--red);border:none;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;}
+.btn-del:hover{background:var(--red);color:#fff;}
+.empty{text-align:center;padding:48px;color:var(--ink-soft);font-size:13px;}
+.panel-bg{position:fixed;inset:0;background:rgba(10,20,30,.45);z-index:500;display:none;align-items:flex-start;justify-content:flex-end;}
+.panel-bg.open{display:flex;}
+.panel{background:#fff;width:420px;height:100vh;box-shadow:-8px 0 40px rgba(0,0,0,.15);display:flex;flex-direction:column;animation:slideIn .25s ease;}
+@@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.panel-head{background:var(--navy);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;}
+.panel-head-title{font-size:16px;font-weight:700;color:#fff;}
+.panel-close{background:rgba(255,255,255,.1);border:none;color:#fff;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:16px;}
+.panel-body{padding:24px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:16px;}
+.fl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);margin-bottom:6px;}
+.fi{padding:10px 13px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;color:var(--ink);background:#fff;width:100%;}
+.fi:focus{outline:none;border-color:var(--accent);}
+.panel-foot{padding:20px 24px;border-top:1px solid var(--border);display:flex;gap:10px;}
+.btn-save{flex:1;padding:11px;background:var(--green);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-cancel{padding:11px 20px;background:#fff;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;}
+.alert-success{background:var(--green-lt);border:1px solid #b8e0c8;color:var(--green);padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:16px;}
+</style>
+
+<div class="pg">
+  <div class="pg-head">
+    <div>
+      <a href="/Master" class="back-btn">‹ Master Data</a>
+      <div class="pg-title">📋 Work Stages</div>
+      <div class="pg-sub">Track and define project completion stages</div>
+    </div>
+    <button class="btn-add" onclick="openPanel()">＋ Add Work Stage</button>
+  </div>
+
+  @if (TempData["Success"] != null)
+  {
+    <div class="alert-success">✓ @TempData["Success"]</div>
+  }
+
+  <div class="list-card">
+    <div class="list-header">
+      <span>Stage Name</span>
+      <span>Work Type</span>
+      <span style="text-align:center">% Complete</span>
+      <span style="text-align:right">Actions</span>
+    </div>
+    @if (Model != null && Model.Any())
+    {
+      int idx = 0;
+      foreach (var item in Model)
+      {
+        idx++;
+        <div class="list-row">
+          <div class="row-name">
+            <span class="row-badge">@idx</span>
+            <div>
+              <div>@item.Name</div>
+              @if (!string.IsNullOrEmpty(item.Description))
+              {
+                <div style="font-size:11px;color:var(--ink-soft);font-weight:400">@item.Description</div>
+              }
+            </div>
+          </div>
+          <div class="row-wtype">@(ViewBag.WorkTypes != null ? ((IEnumerable<dynamic>)ViewBag.WorkTypes).FirstOrDefault(w => w.Id == item.WorkTypeId)?.Name ?? "—" : "—")</div>
+          <div class="row-pct" style="text-align:center">@item.Sequence%</div>
+          <div class="row-actions">
+            <button class="btn-edit" onclick="openEdit(@item.Id,'@item.Name','@item.Description',@item.Sequence,@item.WorkTypeId)">✏ Edit</button>
+            <button class="btn-del" onclick="if(confirm('Delete @item.Name?')) window.location='/Master/DeleteWorkStages/@item.Id'">🗑</button>
+          </div>
+        </div>
+      }
+    }
+    else
+    {
+      <div class="empty">No work stages added yet. Click <strong>+ Add Work Stage</strong> to get started.</div>
+    }
+  </div>
+</div>
+
+<div class="panel-bg" id="panel-bg" onclick="closePanel(event)">
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-head-title" id="panel-title">Add Work Stage</span>
+      <button class="panel-close" onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-body">
+      <div>
+        <div class="fl">Work Type</div>
+        <select class="fi" id="ws-worktype">
+          @foreach (var wt in ViewBag.WorkTypes)
+          {
+            <option value="@wt.Id">@wt.Name</option>
+          }
+        </select>
+      </div>
+      <div>
+        <div class="fl">Stage Name</div>
+        <input class="fi" id="ws-name" placeholder="e.g. Foundation / Finishing" />
+      </div>
+      <div>
+        <div class="fl">Description (optional)</div>
+        <input class="fi" id="ws-desc" placeholder="Brief description" />
+      </div>
+      <div>
+        <div class="fl">% Complete</div>
+        <input class="fi" id="ws-pct" type="number" min="0" max="100" placeholder="0 – 100" />
+      </div>
+    </div>
+    <div class="panel-foot">
+      <button class="btn-cancel" onclick="closePanel()">Cancel</button>
+      <button class="btn-save" onclick="saveStage()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var editingId=null;
+function openPanel(){editingId=null;document.getElementById('panel-title').textContent='Add Work Stage';document.getElementById('ws-name').value='';document.getElementById('ws-desc').value='';document.getElementById('ws-pct').value='';document.getElementById('panel-bg').classList.add('open');setTimeout(function(){document.getElementById('ws-name').focus();},100);}
+function openEdit(id,name,desc,pct,wtId){editingId=id;document.getElementById('panel-title').textContent='Edit Work Stage';document.getElementById('ws-name').value=name;document.getElementById('ws-desc').value=desc||'';document.getElementById('ws-pct').value=pct;document.getElementById('ws-worktype').value=wtId;document.getElementById('panel-bg').classList.add('open');setTimeout(function(){document.getElementById('ws-name').focus();},100);}
+function closePanel(e){if(e&&e.target!==document.getElementById('panel-bg'))return;document.getElementById('panel-bg').classList.remove('open');}
+function saveStage(){
+    var name=document.getElementById('ws-name').value.trim();
+    var desc=document.getElementById('ws-desc').value.trim();
+    var pct=document.getElementById('ws-pct').value.trim();
+    var wtId=document.getElementById('ws-worktype').value;
+    if(!name){alert('Please enter a Stage Name.');return;}
+    if(pct===''||isNaN(pct)){alert('Please enter % Complete.');return;}
+    if(editingId){window.location.href='/Master/EditWorkStages/'+editingId+'?name='+encodeURIComponent(name)+'&desc='+encodeURIComponent(desc)+'&seq='+pct+'&wtId='+wtId;}
+    else{
+        var f=document.createElement('form');f.method='POST';f.action='/Master/WorkStages';
+        [['Name',name],['Description',desc],['Sequence',pct],['WorkTypeId',wtId]].forEach(function(p){var i=document.createElement('input');i.type='hidden';i.name=p[0];i.value=p[1];f.appendChild(i);});
+        document.body.appendChild(f);f.submit();
+    }
+}
+setTimeout(function(){var a=document.querySelector('.alert-success');if(a){a.style.transition='opacity .5s';a.style.opacity='0';setTimeout(function(){a.remove();},500);}},3000);
+</script>

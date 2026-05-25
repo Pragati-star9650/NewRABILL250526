@@ -1,0 +1,16 @@
+@model RABillProject.Models.WorkType
+
+<div class="container mt-4">
+    <div class="card p-4">
+        <h3>Edit Work Type</h3>
+
+        <form asp-action="EditWorkType" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <input asp-for="Name" class="form-control mb-3" />
+
+            <button class="btn btn-success">Update</button>
+            <a href="/Master/WorkType" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
